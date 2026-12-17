@@ -92,10 +92,16 @@ p {
   gap: 12px;
 }
 .brand {
+  appearance: none;
+  background: transparent;
+  color: var(--text);
   font-size: 26px;
   font-weight: 850;
   letter-spacing: -1.9px;
   line-height: 1;
+  min-height: 44px;
+  padding: 0;
+  text-align: left;
 }
 .brand > span {
   color: var(--primary);
