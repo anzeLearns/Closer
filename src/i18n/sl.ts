@@ -5,6 +5,7 @@ export const sl: Record<keyof typeof en, string> = {
   coupleInfo: "Na voljo za par z dvema igralcema",
   gateTitle: "AFTER DARK?",
   gateText: "Drznejša vprašanja. Igrivi izzivi.",
+  includeChallenges: "Vključi izzive",
   declineDark: "NE",
   acceptDark: "GREMO",
   exitDark: "Izhod iz After Dark",

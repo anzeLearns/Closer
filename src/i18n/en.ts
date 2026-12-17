@@ -4,6 +4,7 @@ export const en = {
   coupleInfo: "Available for a two-person couple",
   gateTitle: "AFTER DARK?",
   gateText: "Bolder questions. Playful challenges.",
+  includeChallenges: "Include challenges",
   declineDark: "NOT NOW",
   acceptDark: "I’M IN",
   exitDark: "Exit After Dark",

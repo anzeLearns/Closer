@@ -15,6 +15,7 @@ export function createSession(language: Language, seed = 1): SessionState {
     currentIntensity: 0,
     afterDarkAvailable: false,
     afterDarkAccepted: false,
+    includeAfterDarkChallenges: true,
     afterDarkDeclined: false,
     seenCardIds: [],
     recentTags: [],

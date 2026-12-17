@@ -38,6 +38,7 @@ export interface SessionState {
   currentIntensity: number;
   afterDarkAvailable: boolean;
   afterDarkAccepted: boolean;
+  includeAfterDarkChallenges: boolean;
   afterDarkDeclined: boolean;
   seenCardIds: string[];
   recentTags: string[];

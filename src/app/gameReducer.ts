@@ -23,6 +23,7 @@ export type GameAction =
   | { type: "next" }
   | { type: "reset" }
   | { type: "accept-dark" }
+  | { type: "after-dark-challenges"; enabled: boolean }
   | { type: "decline-dark" }
   | { type: "exit-dark" }
   | { type: "continue-portrait" };
@@ -94,6 +95,10 @@ export function gameReducer(
             recentTags: [],
             recentCardIds: [],
           })
+        : state;
+    case "after-dark-challenges":
+      return state.status === "gate"
+        ? { ...state, includeAfterDarkChallenges: action.enabled }
         : state;
     case "exit-dark":
       return state.afterDarkAccepted

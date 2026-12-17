@@ -24,6 +24,8 @@ export function selectNextCard(
       (c.type !== "action" ||
         (state.afterDarkAccepted && state.afterDarkQuestionsShown >= 5)),
   );
+  if (state.afterDarkAccepted && !state.includeAfterDarkChallenges)
+    cards = cards.filter((c) => c.type !== "action");
   if (state.afterDarkAccepted && state.afterDarkQuestionsShown >= 5) {
     const requiredType = previous?.type === "action" ? "question" : "action";
     const alternating = cards.filter((c) => c.type === requiredType);
