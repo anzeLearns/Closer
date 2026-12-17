@@ -453,7 +453,9 @@ def build_pose(clip, t, role, pack):
         for sg, sd in [(-1, "L"), (1, "R")]:
             hip = baseline[f"UpperLeg.{sd}"][0]
             knee = V((x - (0.30 if female else -0.30) + sg * 0.08, -0.25, 0.34))
-            ankle = V((-x + sg * 0.18, -0.52, 0.11))
+            # Keep the ankle within the rig's two-bone reach so the solver
+            # produces continuous shins and grounded feet.
+            ankle = V((x + sg * 0.10, -0.43, 0.11))
             baseline[f"UpperLeg.{sd}"] = [hip, knee]
             baseline[f"LowerLeg.{sd}"] = [knee, ankle]
             toe = ankle + V((0, -0.10, -0.035))
