@@ -1,5 +1,6 @@
 import { questions } from "../content/questions";
 import { afterDarkQuestions } from "../content/afterDarkQuestions";
+import { afterDarkExpansion } from "../content/afterDarkExpansion";
 import { actions } from "../content/actions";
 import { selectNextCard } from "../engine/selectNextCard";
 import {
@@ -10,7 +11,12 @@ import {
 } from "../engine/progression";
 import { createSession, setupSession } from "../engine/session";
 import type { Language, SessionState, SetupSettings } from "../types/game";
-export const allContent = [...questions, ...afterDarkQuestions, ...actions];
+export const allContent = [
+  ...questions,
+  ...afterDarkQuestions,
+  ...afterDarkExpansion,
+  ...actions,
+];
 export type GameAction =
   | { type: "language"; language: Language }
   | { type: "start"; settings: SetupSettings }
