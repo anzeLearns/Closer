@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect } from "vitest";
+import { questions } from "../content/questions";
 import { App } from "./App";
 import { GameProvider } from "./GameProvider";
 describe("Classic user flow", () => {
@@ -15,8 +16,9 @@ describe("Classic user flow", () => {
       screen.getByRole("button", { name: "Switch to Slovenian" }),
     );
     await user.click(screen.getByRole("button", { name: "Zbližajmo se" }));
+    const firstId = screen.getByTestId("question").getAttribute("data-card-id");
     expect(screen.getByTestId("question")).toHaveTextContent(
-      "Katere popularne stvari",
+      questions.find((q) => q.id === firstId)!.text.sl,
     );
     expect(screen.getByText("ONA")).toBeInTheDocument();
     await user.click(
@@ -27,8 +29,11 @@ describe("Classic user flow", () => {
       screen.getByRole("button", { name: "Preklopi v angleščino" }),
     );
     expect(screen.getByText("HIM")).toBeInTheDocument();
+    const secondId = screen
+      .getByTestId("question")
+      .getAttribute("data-card-id");
     expect(screen.getByTestId("question")).toHaveTextContent(
-      "What is the most overrated food?",
+      questions.find((q) => q.id === secondId)!.text.en,
     );
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });

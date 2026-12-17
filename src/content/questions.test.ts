@@ -1,3 +1,4 @@
+import { afterDarkQuestions } from "./afterDarkQuestions";
 import { describe, expect, it } from "vitest";
 import { questions } from "./questions";
 import { validateContent } from "./validateContent";
@@ -47,4 +48,17 @@ describe("Classic question bank", () => {
 
     expect(validateContent(cards)).toHaveLength(3);
   });
+});
+
+it("ships 20 bilingual After Dark questions without duplicate Classic IDs", () => {
+  expect(afterDarkQuestions).toHaveLength(20);
+  expect(validateContent([...questions, ...afterDarkQuestions])).toEqual([]);
+  expect(
+    afterDarkQuestions.every(
+      (card) =>
+        card.afterDark &&
+        card.type === "question" &&
+        [4, 5].includes(card.intensity),
+    ),
+  ).toBe(true);
 });

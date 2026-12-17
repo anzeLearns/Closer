@@ -43,9 +43,18 @@ export interface SessionState {
   cardsAtCurrentIntensity: number;
   currentCardId: string | null;
   relationship: Relationship;
-  status: "setup" | "playing" | "complete";
+  status: "setup" | "playing" | "gate" | "complete";
+  seed: number;
+  progressionThreshold: number;
+  recentCardIds: string[];
+  recentPlayerIndices: number[];
+  afterDarkQuestionsShown: number;
+  afterDarkEntered: boolean;
+  portraitAllowed: boolean;
+  setupSettings?: SetupSettings;
 }
 export interface SetupSettings {
+  afterDarkAvailable?: boolean;
   count: number;
   names: string[];
   relationship: Relationship;

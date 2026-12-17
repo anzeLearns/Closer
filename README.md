@@ -24,9 +24,11 @@ npm run test:e2e
 
 ## Scope
 
-Phases 1 and 2 of the preserved [implementation plan](Closer-Implementation-Plan.md) are implemented: one-screen setup for 2–12 players, optional names, relationships, live EN/SL switching, 46 bilingual Classic questions, alternating turns, skip, and a completion screen. Couple questions are filtered for friends and mixed groups. Blank names use localized defaults; names are kept in memory only. There are no answer fields.
+Phases 1–4 of the preserved [implementation plan](Closer-Implementation-Plan.md) are implemented. Setup supports 2–12 players, optional names, relationships and English/Slovenian switching. Classic includes 46 bilingual questions with alternating turns, skipping and no repeats.
 
-Classic uses a simple non-repeating content-order selector. Hidden weighted intensity progression, seeded randomness, follow-ups, settings/session persistence, and recovery are deferred to Phase 3. Reloading starts a new session. After Dark is shown as unavailable in setup; its gate and runtime are deferred to Phase 4. No animation libraries, GLBs or Blender files are downloaded. Future interfaces and folders are reserved, without fake binary assets.
+The pure selection engine uses a session seed, hidden intensity progression, weighted content selection and related follow-ups. A versioned localStorage snapshot restores settings, language, the current card, turn and random generator state after refresh. Invalid or unavailable storage falls back safely to an in-memory game. Names and session history stay in this browser; spoken answers are never collected.
+
+For a two-player couple, the optional 18+ setup toggle enables a one-time After Dark invitation after at least 15 Classic cards and three attraction questions. Declining permanently dismisses it for that session. Accepting opens a darker layout with 20 bilingual questions, a portrait rotation hint and an optional portrait fallback. Exit After Dark returns to Classic at connection intensity while preserving seen cards. After Dark remains question-only in this release; physical challenge content, Three.js rendering and Blender assets are deferred. The visual stage is static and no GLB files are requested.
 
 ## Deployment
 

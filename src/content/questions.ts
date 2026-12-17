@@ -309,3 +309,13 @@ export const questions: GameCard[] = [
     "Kaj si upal, da se bo zgodilo po najinem prvem zmenku?",
   ),
 ];
+
+// Related questions remain optional: eligibility and no-repeat rules take priority.
+const followups: Record<string, string[]> = {
+  Q0201: ["Q0202"],
+  Q0204: ["Q0205"],
+  Q0305: ["Q0306"],
+};
+for (const question of questions) {
+  if (followups[question.id]) question.relatedCardIds = followups[question.id];
+}

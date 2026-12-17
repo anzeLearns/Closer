@@ -5,21 +5,33 @@ import { questions } from "../content/questions";
 import { SetupScreen, Arrow } from "../components/SetupScreen/SetupScreen";
 import { QuestionCard } from "../components/QuestionCard/QuestionCard";
 import { GameControls } from "../components/GameControls/GameControls";
+import { afterDarkQuestions } from "../content/afterDarkQuestions";
+import { AfterDarkGate } from "../components/AfterDarkGate/AfterDarkGate";
+import { AnimationStage } from "../components/AnimationStage/AnimationStage";
+import { RotatePhoneHint } from "../components/RotatePhoneHint/RotatePhoneHint";
 export function App() {
   const { state, dispatch } = useGame();
   const t = copy(state.language);
   const [confirming, setConfirming] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
-  const card = questions.find((item) => item.id === state.currentCardId);
+  const card = [...questions, ...afterDarkQuestions].find(
+    (item) => item.id === state.currentCardId,
+  );
   useEffect(() => {
     document.documentElement.lang = state.language;
-  }, [state.language]);
+    document.documentElement.classList.toggle(
+      "after-dark",
+      state.afterDarkAccepted,
+    );
+  }, [state.language, state.afterDarkAccepted]);
   useEffect(() => {
     if (confirming) dialog.current?.showModal();
     else dialog.current?.close();
   }, [confirming]);
   return (
-    <main className={`shell ${state.status === "setup" ? "setup-shell" : ""}`}>
+    <main
+      className={`shell ${state.status === "setup" ? "setup-shell" : ""} ${state.afterDarkAccepted ? "dark-shell" : ""}`}
+    >
       <header className="topbar">
         <span className="brand" aria-label="Closer">
           closer<span>.</span>
@@ -56,17 +68,33 @@ export function App() {
           )}
           <span
             className="moon-badge"
-            aria-label={`${t.afterDark}: ${t.later}`}
-            title={t.later}
+            aria-label={t.afterDark}
+            title={t.afterDark}
           >
             ☾
           </span>
         </div>
       </header>
+      {state.afterDarkAccepted && (
+        <button
+          className="exit-dark"
+          onClick={() => dispatch({ type: "exit-dark" })}
+        >
+          {t.exitDark}
+        </button>
+      )}
+      {state.status === "gate" && <AfterDarkGate />}
       {state.status === "setup" && <SetupScreen />}
       {state.status === "playing" && card && (
         <>
-          <QuestionCard card={card} />
+          <div
+            className={
+              state.afterDarkAccepted ? "dark-content" : "classic-content"
+            }
+          >
+            <QuestionCard card={card} />
+            {state.afterDarkAccepted && <AnimationStage />}
+          </div>
           <GameControls />
         </>
       )}
@@ -88,6 +116,31 @@ export function App() {
             <Arrow />
           </button>
         </section>
+      )}
+      {state.afterDarkAccepted && !state.portraitAllowed && (
+        <div
+          className="rotation-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="rotation-title"
+        >
+          <RotatePhoneHint />
+          <h2 id="rotation-title">{t.rotateTitle}</h2>
+          <p>{t.rotateText}</p>
+          <button
+            autoFocus
+            className="secondary-button"
+            onClick={() => dispatch({ type: "continue-portrait" })}
+          >
+            {t.portrait}
+          </button>
+          <button
+            className="exit-dark"
+            onClick={() => dispatch({ type: "exit-dark" })}
+          >
+            {t.exitDark}
+          </button>
+        </div>
       )}
       <dialog
         ref={dialog}

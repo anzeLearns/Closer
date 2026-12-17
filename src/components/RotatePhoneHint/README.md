@@ -1,3 +1,1 @@
-# Rotate phone hint
-
-Reserved for the After Dark orientation prompt and portrait fallback.
+CSS-only phone rotation hint shared by the invitation and portrait orientation overlay. Reduced-motion preferences disable its looping animation.

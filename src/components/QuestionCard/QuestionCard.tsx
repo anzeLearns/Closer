@@ -8,9 +8,14 @@ export function QuestionCard({ card }: { card: GameCard }) {
   const t = copy(state.language);
   const category = categories[card.category as keyof typeof categories];
   return (
-    <section className="question-screen" aria-label={t.classic}>
+    <section
+      className="question-screen"
+      aria-label={state.afterDarkAccepted ? t.afterDark : t.classic}
+    >
       <span className="category">
-        {category?.[state.language] ?? t.classic}
+        {state.afterDarkAccepted
+          ? t.afterDark
+          : (category?.[state.language] ?? t.classic)}
       </span>
       <div
         className="question-body"

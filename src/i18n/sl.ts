@@ -1,5 +1,17 @@
 import type { en } from "./en";
 export const sl: Record<keyof typeof en, string> = {
+  darkAvailable: "After Dark na voljo",
+  darkInfo: "Neobvezno · 18+ · za pare",
+  coupleInfo: "Na voljo za par z dvema igralcema",
+  gateTitle: "AFTER DARK?",
+  gateText: "Drznejša vprašanja. Igrivi izzivi.",
+  declineDark: "NE",
+  acceptDark: "GREMO",
+  exitDark: "Izhod iz After Dark",
+  rotateTitle: "Drugačen pogled.",
+  rotateText: "Za After Dark obrnita telefon vodoravno.",
+  portrait: "Nadaljuj pokončno",
+  stageText: "Še malo bližje. Samo vidva.",
   language: "Jezik",
   eyebrow: "DOBRI POGOVORI SE ZAČNEJO TUKAJ",
   title: "Manj praznih besed.\nVeč nas.",

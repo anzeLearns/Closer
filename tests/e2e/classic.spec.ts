@@ -1,3 +1,4 @@
+import { questions } from "../../src/content/questions";
 import { test, expect } from "@playwright/test";
 for (const language of ["en", "sl"] as const)
   test(`complete Classic in ${language}`, async ({ page }, testInfo) => {
@@ -52,14 +53,9 @@ for (const language of ["en", "sl"] as const)
       await expect(page.locator(".player-name")).toHaveText(
         i % 2 === 0 ? "Nina" : "Marko",
       );
-      if (language === "en" && i === 0)
-        await expect(question).toHaveText(
-          "What is something popular you just do not understand?",
-        );
-      if (language === "sl" && i === 0)
-        await expect(question).toHaveText(
-          "Katere popularne stvari preprosto ne razumeš?",
-        );
+      await expect(question).toHaveText(
+        questions.find((q) => q.id === id)!.text[language],
+      );
       const currentBox = await next.boundingBox();
       expect(currentBox!.y).toBeCloseTo(box!.y, 0);
       expect(
@@ -123,25 +119,24 @@ test("keyboard controls and new-game dialog preserve or reset the session", asyn
   await page.goto("./");
   await page.getByRole("button", { name: "Let’s get closer" }).focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByTestId("question")).toHaveAttribute(
-    "data-card-id",
-    "Q0001",
-  );
+  const firstId = await page
+    .getByTestId("question")
+    .getAttribute("data-card-id");
   await page
     .getByRole("button", { name: "Next question", exact: true })
     .focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByTestId("question")).toHaveAttribute(
-    "data-card-id",
-    "Q0002",
-  );
+  const secondId = await page
+    .getByTestId("question")
+    .getAttribute("data-card-id");
+  expect(secondId).not.toBe(firstId);
   await page.getByRole("button", { name: "New game", exact: true }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).not.toBeVisible();
   await expect(page.getByTestId("question")).toHaveAttribute(
     "data-card-id",
-    "Q0002",
+    secondId!,
   );
   await page.getByRole("button", { name: "New game", exact: true }).click();
   await page

@@ -5,9 +5,17 @@ import type { Relationship } from "../../types/game";
 export function SetupScreen() {
   const { state, dispatch } = useGame();
   const t = copy(state.language);
-  const [count, setCount] = useState(2);
-  const [names, setNames] = useState<string[]>([]);
-  const [relationship, setRelationship] = useState<Relationship>("couple");
+  const [count, setCount] = useState(state.setupSettings?.count ?? 2);
+  const [names, setNames] = useState<string[]>(
+    state.setupSettings?.names ?? [],
+  );
+  const [relationship, setRelationship] = useState<Relationship>(
+    state.setupSettings?.relationship ?? "couple",
+  );
+  const [afterDarkAvailable, setAfterDarkAvailable] = useState(
+    state.setupSettings?.afterDarkAvailable ?? false,
+  );
+  const darkEligible = count === 2 && relationship === "couple";
   function updateCount(value: number) {
     setCount(value);
     if (value > 2 && relationship === "couple") setRelationship("friends");
@@ -17,7 +25,15 @@ export function SetupScreen() {
       className="setup"
       onSubmit={(event) => {
         event.preventDefault();
-        dispatch({ type: "start", settings: { count, names, relationship } });
+        dispatch({
+          type: "start",
+          settings: {
+            count,
+            names,
+            relationship,
+            afterDarkAvailable: darkEligible && afterDarkAvailable,
+          },
+        });
       }}
     >
       <div className="setup-intro">
@@ -112,15 +128,16 @@ export function SetupScreen() {
             ☾
           </span>{" "}
           <strong>{t.afterDark}</strong>
-          <small>{t.later}</small>
+          <small>{darkEligible ? t.darkInfo : t.coupleInfo}</small>
         </div>
         <button
           className="switch"
           type="button"
           role="switch"
-          aria-checked="false"
-          aria-label={`${t.afterDark}: ${t.later}`}
-          disabled
+          aria-checked={darkEligible && afterDarkAvailable}
+          aria-label={t.darkAvailable}
+          disabled={!darkEligible}
+          onClick={() => setAfterDarkAvailable((value) => !value)}
         >
           <span />
         </button>
