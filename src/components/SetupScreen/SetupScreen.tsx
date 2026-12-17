@@ -15,7 +15,6 @@ export function SetupScreen() {
   const [afterDarkAvailable, setAfterDarkAvailable] = useState(
     state.setupSettings?.afterDarkAvailable ?? false,
   );
-  const [includeChallenges, setIncludeChallenges] = useState(true);
   const darkEligible = count === 2 && relationship === "couple";
   function updateCount(value: number) {
     setCount(value);
@@ -33,7 +32,7 @@ export function SetupScreen() {
             names,
             relationship,
             afterDarkAvailable: darkEligible && afterDarkAvailable,
-            includeAfterDarkChallenges: includeChallenges,
+            includeAfterDarkChallenges: true,
           },
         });
       }}
@@ -144,15 +143,6 @@ export function SetupScreen() {
           <span />
         </button>
       </div>
-      <label className="challenge-option">
-        <input
-          type="checkbox"
-          checked={includeChallenges}
-          disabled={!darkEligible || !afterDarkAvailable}
-          onChange={(event) => setIncludeChallenges(event.currentTarget.checked)}
-        />
-        <span>{t.includeChallenges}</span>
-      </label>
       <div className="setup-bottom">
         <button className="start-button" type="submit">
           {t.start}

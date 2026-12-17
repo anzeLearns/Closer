@@ -19,16 +19,16 @@ export function App() {
     document.documentElement.lang = state.language;
     document.documentElement.classList.toggle(
       "after-dark",
-      state.afterDarkAccepted,
+      state.afterDarkAccepted || state.status === "gate",
     );
-  }, [state.language, state.afterDarkAccepted]);
+  }, [state.language, state.afterDarkAccepted, state.status]);
   useEffect(() => {
     if (confirming) dialog.current?.showModal();
     else dialog.current?.close();
   }, [confirming]);
   return (
     <main
-      className={`shell ${state.status === "setup" ? "setup-shell" : ""} ${state.afterDarkAccepted ? "dark-shell" : ""}`}
+      className={`shell ${state.status === "setup" ? "setup-shell" : ""} ${state.afterDarkAccepted || state.status === "gate" ? "dark-shell" : ""}`}
     >
       <header className="topbar">
           <button
