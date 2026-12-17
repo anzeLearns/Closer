@@ -96,9 +96,7 @@ export const modelManifest: readonly AnimationDefinition[] = [
     },
   ]),
 ];
-export const defaultAnimation = modelManifest.find(
-  (entry) => entry.id === "IDLE_COUPLE_STAND_01",
-)!;
+export const defaultAnimation = modelManifest[0];
 export function animationForCard(
   card: Pick<GameCard, "type" | "animationId">,
   pack: AnimationDefinition["pack"] = "standing",

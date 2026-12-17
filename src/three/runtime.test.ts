@@ -9,6 +9,8 @@ import type { AnimationDefinition } from "../types/game";
 const previewIdle: AnimationDefinition = {
   ...defaultAnimation,
   file: "runtime-preview.glb",
+  id: "IDLE_COUPLE_STAND_01",
+  clip: "IDLE_COUPLE_STAND_01",
 };
 const previewApproach: AnimationDefinition = {
   ...previewIdle,
