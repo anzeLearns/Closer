@@ -458,8 +458,8 @@ def build_pose(clip, t, role, pack):
         for sg, sd in [(-1, "L"), (1, "R")]:
             hip = baseline[f"UpperLeg.{sd}"][0]
             if role == "Female":
-                knee = V((x - sign * 0.26 + sg * 0.08, y - 0.18, 0.38))
-                ankle = V((x - sign * 0.10 + sg * 0.15, y - 0.34, 0.11))
+                knee = V((-0.06 + sg * 0.09, -0.20, 0.38))
+                ankle = V((-0.12 + sg * 0.13, -0.10, 0.15))
             else:
                 knee = V((x + sg * 0.22, y - 0.20, 0.29))
                 ankle = V((x + sg * 0.30, y - 0.48, 0.105))

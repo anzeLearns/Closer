@@ -94,9 +94,6 @@ function StageContent({
           </span>
         ))}
       </div>
-      <p role="status">
-        {fallback ? t.stageFallback : ready ? t.stageText : t.stageLoading}
-      </p>
     </aside>
   );
 }
