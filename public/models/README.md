@@ -1,8 +1,8 @@
 # Animation models
 
 This folder is reserved for the standing, seated, and lying GLB animation
-packs. The After Dark runtime will resolve model URLs using Vite's base path
-and load packs after the player accepts the invitation.
+packs. The After Dark runtime resolves model URLs using Vite's base path
+and loads packs after the player accepts the invitation.
 
 `runtime-preview.glb` is the temporary Phase 5 fixture for checking model
 loading, animation playback, and crossfades. It contains two stylized geometric
