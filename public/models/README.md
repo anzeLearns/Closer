@@ -1,18 +1,32 @@
-# Animation models
+# Animation packs
 
-This folder is reserved for the standing, seated, and lying GLB animation
-packs. The After Dark runtime resolves model URLs using Vite's base path
-and loads packs after the player accepts the invitation.
+The After Dark stage resolves model URLs using Vite's base path. Accepting the invitation loads `standing-pack.glb` and plays `IDLE_COUPLE_STAND_01` for question cards. The manifest maps the remaining clips for use by future action cards.
 
-`runtime-preview.glb` is the temporary Phase 5 fixture for checking model
-loading, animation playback, and crossfades. It contains two stylized geometric
-mannequins and two looping clips.
+| Pack | Clip | Seconds |
+| --- | --- | ---: |
+| `standing-pack.glb` | `IDLE_COUPLE_STAND_01` | 8 |
+| | `STAND_APPROACH_FM_01` | 7 |
+| | `STAND_APPROACH_MF_01` | 7 |
+| | `STAND_HUG_FRONT_01` | 8 |
+| | `STAND_HUG_BEHIND_MF_01` | 8 |
+| | `STAND_HUG_BEHIND_FM_01` | 8 |
+| | `STAND_SLOW_DANCE_01` | 10 |
+| | `STAND_KISS_01` | 8 |
+| | `STAND_NECK_KISS_MF_01` | 8 |
+| | `STAND_NECK_KISS_FM_01` | 8 |
+| `seated-pack.glb` | `IDLE_COUPLE_SEATED_01` | 8 |
+| | `SEATED_SIDE_LAP_FM_01` | 9 |
+| | `SEATED_FACE_LAP_FM_01` | 9 |
+| | `SEATED_PULL_CLOSER_MF_01` | 8 |
+| | `SEATED_SLOW_DANCE_FM_01` | 10 |
+| | `SEATED_ROLE_SWAP_01` | 9 |
+| | `TRANSITION_STAND_TO_SEAT_01` | 7 |
+| | `TRANSITION_SEAT_TO_LAP_FM_01` | 8 |
+| `lying-pack.glb` | `IDLE_COUPLE_LYING_01` | 8 |
+| | `LYING_SIDE_BY_SIDE_01` | 9 |
+| | `LYING_MOVE_CLOSER_FM_01` | 9 |
+| | `LYING_MOVE_CLOSER_MF_01` | 9 |
 
-| Clip | Duration |
-| --- | --- |
-| `IDLE_COUPLE_STAND_01` | 8 seconds |
-| `STAND_APPROACH_FM_01` | 7 seconds |
+Use the [Blender pipeline](../../blender/README.md) to regenerate and validate the packs.
 
-Run `node scripts/generate-runtime-preview.mjs` from the repository root with
-Node.js 22 and the project's dependencies installed to regenerate the fixture.
-Replace the fixture with the Blender-authored animation packs in Phase 6.
+`runtime-preview.glb` is the small Phase 5 fixture used by the runtime unit tests. Regenerate it with `node scripts/generate-runtime-preview.mjs`.

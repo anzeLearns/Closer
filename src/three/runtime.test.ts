@@ -5,6 +5,17 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AnimationController, CROSS_FADE_SECONDS } from "./AnimationController";
 import { animationForCard, defaultAnimation } from "./modelManifest";
+import type { AnimationDefinition } from "../types/game";
+const previewIdle: AnimationDefinition = {
+  ...defaultAnimation,
+  file: "runtime-preview.glb",
+};
+const previewApproach: AnimationDefinition = {
+  ...previewIdle,
+  id: "preview-approach",
+  clip: "STAND_APPROACH_FM_01",
+  durationSeconds: 7,
+};
 import { disposeScene, loadPack, modelUrl } from "./preload";
 
 const previewFile = "runtime-preview.glb";
@@ -21,6 +32,16 @@ async function parsePreview() {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("temporary runtime model", () => {
+  it("resolves production actions and pack idle clips independently of the test fixture", () => {
+    expect(defaultAnimation.file).toBe("standing-pack.glb");
+    expect(
+      animationForCard({ type: "action", animationId: "STAND_APPROACH_FM_01" })
+        .file,
+    ).toBe("standing-pack.glb");
+    expect(animationForCard({ type: "question" }, "lying").clip).toBe(
+      "IDLE_COUPLE_LYING_01",
+    );
+  });
   it("loads both mannequin roots and the two seamless preview clips", async () => {
     const { scene, animations } = await parsePreview();
 
@@ -56,17 +77,15 @@ describe("temporary runtime model", () => {
     const idle = controller.mixer.clipAction(animations[0]);
     const approach = controller.mixer.clipAction(animations[1]);
 
-    controller.play(defaultAnimation);
+    controller.play(previewIdle);
     controller.update(0.1);
     expect(female.quaternion.toArray()).not.toEqual(startRotation.toArray());
 
     const elapsedIdle = idle.time;
-    controller.play(defaultAnimation);
+    controller.play(previewIdle);
     expect(idle.time).toBe(elapsedIdle);
 
-    controller.play(
-      animationForCard({ type: "action", animationId: "preview-approach" }),
-    );
+    controller.play(previewApproach);
     controller.update(CROSS_FADE_SECONDS / 4);
     controller.update(CROSS_FADE_SECONDS / 4);
     expect(idle.getEffectiveWeight()).toBeCloseTo(0.5);
@@ -77,7 +96,7 @@ describe("temporary runtime model", () => {
     expect(approach.getEffectiveWeight()).toBe(1);
     expect(female.position.x).toBeGreaterThan(startX);
 
-    controller.play(animationForCard({ type: "question" }));
+    controller.play(previewIdle);
     for (let frame = 0; frame < 4; frame++) controller.update(0.1);
     expect(idle.getEffectiveWeight()).toBe(1);
     expect(approach.getEffectiveWeight()).toBe(0);
@@ -91,7 +110,7 @@ describe("temporary runtime model", () => {
 
   it("reports a missing animation clip", () => {
     const controller = new AnimationController(new Group(), []);
-    expect(() => controller.play(defaultAnimation)).toThrow(
+    expect(() => controller.play(previewIdle)).toThrow(
       "Missing animation clip: IDLE_COUPLE_STAND_01",
     );
     controller.dispose();
@@ -105,11 +124,9 @@ describe("temporary runtime model", () => {
     const idle = controller.mixer.clipAction(animations[0]);
     const approach = controller.mixer.clipAction(animations[1]);
 
-    controller.play(defaultAnimation);
+    controller.play(previewIdle);
     controller.update(0.1);
-    controller.play(
-      animationForCard({ type: "action", animationId: "preview-approach" }),
-    );
+    controller.play(previewApproach);
     controller.update(0.1);
     const blendedPosition = female.position.clone();
     const blendedOrientation = female.quaternion.clone();
@@ -119,7 +136,7 @@ describe("temporary runtime model", () => {
     expect(approachWeight).toBeLessThan(1);
     expect(blendedPosition.x).toBeGreaterThan(startX);
 
-    controller.play(animationForCard({ type: "question" }));
+    controller.play(previewIdle);
 
     expect(idle.getEffectiveWeight()).toBeCloseTo(idleWeight);
     expect(approach.getEffectiveWeight()).toBeCloseTo(approachWeight);
@@ -140,12 +157,9 @@ describe("temporary runtime model", () => {
     const controller = new AnimationController(scene, animations);
     const idle = controller.mixer.clipAction(animations[0]);
     const approach = controller.mixer.clipAction(animations[1]);
-    const action = animationForCard({
-      type: "action",
-      animationId: "preview-approach",
-    });
+    const action = previewApproach;
 
-    controller.play(defaultAnimation);
+    controller.play(previewIdle);
     controller.play(action);
     controller.update(0.1);
     expect(approach.getEffectiveWeight()).toBeGreaterThan(0);

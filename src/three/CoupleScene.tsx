@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { SRGBColorSpace, type Object3D } from "three";
+import {
+  SRGBColorSpace,
+  PerspectiveCamera,
+  Vector3,
+  type Object3D,
+} from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { AnimationDefinition } from "../types/game";
 import { AnimationController } from "./AnimationController";
@@ -51,13 +56,25 @@ function AnimatedPack({
     };
   }, [gltf]);
   useEffect(() => {
+    // All props share a pack; display only the furniture named by the active clip.
+    gltf.scene.traverse((node) => {
+      const name = node.name.toUpperCase();
+      if (name.startsWith("PROP_CHAIR") || name.startsWith("CHAIR_BACK"))
+        node.visible = animation.prop === "chair";
+      else if (name.startsWith("PROP_COUCH") || name.startsWith("COUCH_BACK"))
+        node.visible = animation.prop === "couch-edge";
+      else if (name.startsWith("PROP_BED"))
+        node.visible = animation.prop === "bed-edge";
+      else if (name.startsWith("PROP_WALL"))
+        node.visible = animation.prop === "wall";
+    });
     try {
       controller.current?.play(animation, reducedMotion);
       invalidate();
     } catch {
       onFailure();
     }
-  }, [animation, reducedMotion, invalidate, onFailure]);
+  }, [animation, reducedMotion, invalidate, onFailure, gltf]);
   useFrame((_, delta) => {
     if (!reducedMotion) controller.current?.update(delta);
     if (!rendered.current) {
@@ -66,6 +83,60 @@ function AnimatedPack({
     }
   });
   return <primitive object={gltf.scene as Object3D} dispose={null} />;
+}
+// Fixed, pack-aware viewpoints. Resize changes distance only to avoid cropping on phones.
+function PackCamera({ animation }: { animation: AnimationDefinition }) {
+  const camera = useThree((state) => state.camera);
+  const size = useThree((state) => state.size);
+  const invalidate = useThree((state) => state.invalidate);
+  useEffect(() => {
+    if (!(camera instanceof PerspectiveCamera)) return;
+    const aspect = size.width / Math.max(size.height, 1);
+    const target = new Vector3(
+      0,
+      animation.pack === "standing"
+        ? 0.9
+        : animation.pack === "seated"
+          ? 0.8
+          : 0.45,
+      0,
+    );
+    const direction =
+      animation.pack === "lying"
+        ? new Vector3(0, 0.72, 0.7).normalize()
+        : animation.pack === "seated"
+          ? new Vector3(2.4, 1, 4.6).normalize()
+          : new Vector3(0, 0.08, 1).normalize();
+    const halfWidth = animation.pack === "standing" ? 1.3 : 1.2;
+    const halfHeight =
+      animation.pack === "standing"
+        ? 1.1
+        : animation.pack === "lying"
+          ? 1.15
+          : 0.9;
+    const margin =
+      animation.cameraPreset === "wide"
+        ? 1.15
+        : animation.cameraPreset === "medium"
+          ? 1.08
+          : 1.02;
+    const tangent = Math.tan((camera.fov * Math.PI) / 360);
+    const distance =
+      Math.max(halfHeight / tangent, halfWidth / (tangent * aspect)) * margin +
+      0.65;
+    camera.position.copy(target).addScaledVector(direction, distance);
+    camera.lookAt(target);
+    camera.updateProjectionMatrix();
+    invalidate();
+  }, [
+    animation.pack,
+    animation.cameraPreset,
+    camera,
+    size.width,
+    size.height,
+    invalidate,
+  ]);
+  return null;
 }
 function ContextGuard({ onFailure }: { onFailure: () => void }) {
   const gl = useThree((state) => state.gl);
@@ -116,6 +187,7 @@ export default function CoupleScene({
       }}
       aria-hidden="true"
     >
+      <PackCamera animation={animation} />
       <ContextGuard onFailure={onFailure} />
       <hemisphereLight args={["#fff2f8", "#30213c", 2.4]} />
       <directionalLight position={[2, 4, 3]} intensity={3} />

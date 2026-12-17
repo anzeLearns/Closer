@@ -2,6 +2,9 @@ import { test, expect, type Page } from "@playwright/test";
 import { reachGate } from "./helpers";
 async function enterDark(page: Page) {
   await reachGate(page, "en");
+  await acceptDark(page);
+}
+async function acceptDark(page: Page) {
   await page.getByRole("button", { name: "I’M IN", exact: true }).click();
   const portrait = page.getByRole("button", {
     name: "Continue portrait",
@@ -14,7 +17,7 @@ async function enterDark(page: Page) {
       "*,*::before,*::after { transition:none!important; animation:none!important; }",
   });
 }
-test("temporary GLB actually renders a loop with transparent capped-DPR canvas", async ({
+test("standing pack loads on acceptance and animates on a transparent capped-DPR canvas", async ({
   page,
 }, testInfo) => {
   const errors: string[] = [];
@@ -23,9 +26,14 @@ test("temporary GLB actually renders a loop with transparent capped-DPR canvas",
   page.on("request", (r) => {
     if (r.url().endsWith(".glb")) models.push(r.url());
   });
-  await enterDark(page);
+  await reachGate(page, "en");
+  expect(models).toEqual([]);
+  await acceptDark(page);
   const stage = page.getByTestId("animation-stage");
   await expect(stage).toHaveAttribute("data-render-state", "ready");
+  expect(models.map((url) => new URL(url).pathname.split("/").at(-1))).toEqual([
+    "standing-pack.glb",
+  ]);
   const canvas = stage.locator("canvas");
   await expect(canvas).toBeVisible();
   const settings = await canvas.evaluate((element) => {

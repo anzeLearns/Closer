@@ -1,0 +1,48 @@
+[
+  {
+    "pack": "standing",
+    "bytes": 2667236,
+    "clips": [
+      "IDLE_COUPLE_STAND_01",
+      "STAND_APPROACH_FM_01",
+      "STAND_APPROACH_MF_01",
+      "STAND_HUG_FRONT_01",
+      "STAND_HUG_BEHIND_MF_01",
+      "STAND_HUG_BEHIND_FM_01",
+      "STAND_SLOW_DANCE_01",
+      "STAND_KISS_01",
+      "STAND_NECK_KISS_MF_01",
+      "STAND_NECK_KISS_FM_01"
+    ],
+    "skins": 2,
+    "cleanImport": "passed"
+  },
+  {
+    "pack": "seated",
+    "bytes": 2005760,
+    "clips": [
+      "IDLE_COUPLE_SEATED_01",
+      "SEATED_SIDE_LAP_FM_01",
+      "SEATED_FACE_LAP_FM_01",
+      "SEATED_PULL_CLOSER_MF_01",
+      "SEATED_SLOW_DANCE_FM_01",
+      "SEATED_ROLE_SWAP_01",
+      "TRANSITION_STAND_TO_SEAT_01",
+      "TRANSITION_SEAT_TO_LAP_FM_01"
+    ],
+    "skins": 2,
+    "cleanImport": "passed"
+  },
+  {
+    "pack": "lying",
+    "bytes": 1038568,
+    "clips": [
+      "IDLE_COUPLE_LYING_01",
+      "LYING_SIDE_BY_SIDE_01",
+      "LYING_MOVE_CLOSER_FM_01",
+      "LYING_MOVE_CLOSER_MF_01"
+    ],
+    "skins": 2,
+    "cleanImport": "passed"
+  }
+]

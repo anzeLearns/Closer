@@ -30,12 +30,15 @@ class RuntimeBoundary extends Component<
   }
 }
 export function AnimationStage({ card }: { card: GameCard }) {
+  const [pack, setPack] = useState<AnimationDefinition["pack"]>("standing");
   let animation: AnimationDefinition | null;
   try {
-    animation = animationForCard(card);
+    animation = animationForCard(card, pack);
   } catch {
     animation = null;
   }
+  // Remember the active action pack so the next question uses its idle without another download.
+  if (animation && animation.pack !== pack) setPack(animation.pack);
   return (
     <StageContent
       key={animation?.file ?? "unavailable"}

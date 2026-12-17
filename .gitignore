@@ -12,3 +12,11 @@ test-results/
 *.pfx
 .DS_Store
 *.tsbuildinfo
+
+# Regenerable Blender backups, bytecode and full-resolution review frames.
+*.blend1
+*.blend2
+__pycache__/
+blender/previews/*-start.png
+blender/previews/*-contact.png
+blender/previews/*-return.png

@@ -40,16 +40,13 @@ for (const language of ["en", "sl"] as const) {
       });
       await continueButton.click();
     } else await expect(continueButton).not.toBeVisible();
-    await expect(page.getByTestId("animation-stage")).toHaveAttribute(
-      "data-render-state",
-      "ready",
+    const stage = page.getByTestId("animation-stage");
+    await expect(stage).toHaveAttribute("data-render-state", "ready");
+    await expect(stage.locator(".stage-names span")).toHaveText(
+      language === "en" ? ["HER", "HIM"] : ["ONA", "ON"],
     );
-    expect(models.length).toBeGreaterThan(0);
-    expect(
-      models.every(
-        (url) => new URL(url).pathname === "/Closer/models/runtime-preview.glb",
-      ),
-    ).toBe(true);
+    const standingPack = new URL("models/standing-pack.glb", page.url());
+    expect(models).toEqual([standingPack.href]);
     const firstId = (await page
       .getByTestId("question")
       .getAttribute("data-card-id"))!;
