@@ -31,9 +31,13 @@ export function App() {
       className={`shell ${state.status === "setup" ? "setup-shell" : ""} ${state.afterDarkAccepted ? "dark-shell" : ""}`}
     >
       <header className="topbar">
-        <span className="brand" aria-label="Closer">
+          <button
+            className="brand"
+            aria-label="Closer"
+            onClick={() => dispatch({ type: "reset" })}
+          >
           closer<span>.</span>
-        </span>
+          </button>
         <div className="header-controls">
           <button
             className="language-button"

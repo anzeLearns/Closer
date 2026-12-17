@@ -24,6 +24,11 @@ export function selectNextCard(
       (c.type !== "action" ||
         (state.afterDarkAccepted && state.afterDarkQuestionsShown >= 5)),
   );
+  if (state.afterDarkAccepted && state.afterDarkQuestionsShown >= 5) {
+    const requiredType = previous?.type === "action" ? "question" : "action";
+    const alternating = cards.filter((c) => c.type === requiredType);
+    if (alternating.length) cards = alternating;
+  }
   // Until level 7, place a question between physical instructions whenever possible.
   if (
     previous?.type === "action" &&

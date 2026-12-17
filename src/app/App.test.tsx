@@ -12,9 +12,6 @@ describe("Classic user flow", () => {
         <App />
       </GameProvider>,
     );
-    await user.click(
-      screen.getByRole("button", { name: "Switch to Slovenian" }),
-    );
     await user.click(screen.getByRole("button", { name: "Zbližajmo se" }));
     const firstId = screen.getByTestId("question").getAttribute("data-card-id");
     expect(screen.getByTestId("question")).toHaveTextContent(
@@ -44,9 +41,9 @@ describe("Classic user flow", () => {
         <App />
       </GameProvider>,
     );
-    await user.type(screen.getByRole("textbox", { name: "Player 1" }), "Nina");
-    await user.type(screen.getByRole("textbox", { name: "Player 2" }), "Marko");
-    await user.click(screen.getByRole("button", { name: "Let’s get closer" }));
+    await user.type(screen.getByRole("textbox", { name: "Igralec 1" }), "Nina");
+    await user.type(screen.getByRole("textbox", { name: "Igralec 2" }), "Marko");
+    await user.click(screen.getByRole("button", { name: "Zbližajmo se" }));
     const ids = new Set<string>();
     for (let i = 0; i < 46; i++) {
       const id = screen.getByTestId("question").getAttribute("data-card-id")!;
@@ -57,17 +54,17 @@ describe("Classic user flow", () => {
       ).toBeInTheDocument();
       await user.click(
         screen.getByRole("button", {
-          name: i % 3 === 0 ? "Skip" : "Next question",
+          name: i % 3 === 0 ? "Preskoči" : "Naslednje vprašanje",
         }),
       );
     }
     expect(ids.size).toBe(46);
     expect(
-      screen.getByRole("heading", { name: "A little closer." }),
+      screen.getByRole("heading", { name: "Še malo bližje." }),
     ).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Play again" }));
+    await user.click(screen.getByRole("button", { name: "Igraj znova" }));
     expect(
-      screen.getByRole("button", { name: "Let’s get closer" }),
+      screen.getByRole("button", { name: "Zbližajmo se" }),
     ).toBeInTheDocument();
   });
 });

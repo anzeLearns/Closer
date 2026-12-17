@@ -8,7 +8,7 @@ export function threshold(level: number, seed: number): number {
   return min + (nextSeed(seed) % (max - min + 1));
 }
 export function progress(state: SessionState): SessionState {
-  const cap = state.afterDarkAccepted ? 5 : 3;
+  const cap = state.afterDarkAccepted ? 8 : 3;
   if (
     state.cardsAtCurrentIntensity < state.progressionThreshold ||
     state.currentIntensity >= cap

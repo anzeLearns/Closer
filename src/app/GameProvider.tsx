@@ -18,7 +18,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const seed =
       globalThis.crypto?.getRandomValues(new Uint32Array(1))[0] ??
       Date.now() >>> 0;
-    const fallback = createSession("en", seed);
+    const fallback = createSession("sl", seed);
     try {
       return loadSession(localStorage, fallback);
     } catch {

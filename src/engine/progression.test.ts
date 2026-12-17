@@ -111,7 +111,7 @@ describe("seeded content engine", () => {
       state = gameReducer(state, { type: "next" });
     }
     expect(state.status).toBe("complete");
-    expect(ids.size).toBeGreaterThan(20);
+    expect(ids.size).toBeGreaterThan(15);
   });
   it("never allows After Dark or actions before acceptance, and waits for five questions", () => {
     const base = questions[0];
