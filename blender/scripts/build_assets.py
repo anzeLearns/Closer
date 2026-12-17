@@ -443,12 +443,15 @@ def build_pose(clip, t, role, pack):
     f = envelope(t)
     sway = math.sin(t * math.tau) * 0.025
     if clip == "IDLE_COUPLE_FLOOR_LOTUS_01":
-        baseline = pose(role, "seat", sign * 0.39, 0, z=0.56, yaw=-sign * math.pi / 2,
+        # Floor-sitting idle: hips grounded, knees folded toward the shared
+        # centre, and the lower legs crossing forward as in the reference pose.
+        x = sign * 0.34
+        baseline = pose(role, "seat", x, 0, z=0.52, yaw=-sign * math.pi / 2,
                         lean=(0, -0.02), headlean=0.015)
         for sg, sd in [(-1, "L"), (1, "R")]:
             hip = baseline[f"UpperLeg.{sd}"][0]
-            knee = V((sign * 0.18 + sg * 0.18, -0.24, 0.30))
-            ankle = V((sign * 0.10 + sg * 0.20, -0.04, 0.115))
+            knee = V((x + sg * 0.18, -0.22, 0.29))
+            ankle = V((x - sign * sg * 0.25, -0.43, 0.105))
             baseline[f"UpperLeg.{sd}"] = [hip, knee]
             baseline[f"LowerLeg.{sd}"] = [knee, ankle]
             toe = ankle + V((0, -0.10, -0.035))
