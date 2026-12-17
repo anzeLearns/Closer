@@ -57,6 +57,7 @@ export interface SessionState {
 }
 export interface SetupSettings {
   afterDarkAvailable?: boolean;
+  includeAfterDarkChallenges?: boolean;
   count: number;
   names: string[];
   relationship: Relationship;

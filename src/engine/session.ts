@@ -33,6 +33,7 @@ export function setupSession(
   return {
     ...createSession(language, seed),
     afterDarkAvailable: settings.afterDarkAvailable ?? false,
+    includeAfterDarkChallenges: settings.includeAfterDarkChallenges ?? true,
     setupSettings: settings,
     relationship: settings.relationship,
     players: Array.from({ length: settings.count }, (_, i) => ({

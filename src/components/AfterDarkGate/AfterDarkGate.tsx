@@ -11,19 +11,6 @@ export function AfterDarkGate() {
           <h1 id="gate-title">{t.gateTitle}</h1>
           <p>{t.gateText}</p>
         </div>
-        <label className="challenge-toggle">
-          <input
-            type="checkbox"
-            checked={state.includeAfterDarkChallenges}
-            onChange={(event) =>
-              dispatch({
-                type: "after-dark-challenges",
-                enabled: event.currentTarget.checked,
-              })
-            }
-          />
-          <span>{t.includeChallenges}</span>
-        </label>
       </div>
       <div className="gate-buttons">
         <button
