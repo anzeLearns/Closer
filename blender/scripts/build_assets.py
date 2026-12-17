@@ -443,26 +443,17 @@ def build_pose(clip, t, role, pack):
     f = envelope(t)
     sway = math.sin(t * math.tau) * 0.025
     if clip == "IDLE_COUPLE_FLOOR_LOTUS_01":
-        # Floor-sitting idle: hips grounded, knees folded toward the shared
-        # centre, and the lower legs crossing forward as in the reference pose.
-        if role == "Female":
-            # Partner sits close and slightly elevated, facing inward across
-            # the grounded partner's thighs, matching the reference silhouette.
-            x, y, z, yaw = 0.20, -0.04, 0.58, -math.pi / 2
-            hands = {"L": (-0.08, 0.02, 1.02), "R": (0.12, 0.02, 1.08)}
-        else:
-            x, y, z, yaw = -0.20, 0.04, 0.52, math.pi / 2
-            hands = {"L": (0.04, -0.05, 0.98), "R": (0.20, -0.04, 0.94)}
+        # Rebuilt from the reference: both partners sit on their sit bones,
+        # face inward, raise their knees and meet hands over the shared centre.
+        female = role == "Female"
+        x, y, z, yaw = (0.34, 0, 0.52, -math.pi / 2) if female else (-0.34, 0, 0.52, math.pi / 2)
+        hands = {"L": (-0.04, -0.18, 0.88), "R": (0.04, -0.18, 0.88)}
         baseline = pose(role, "seat", x, y, z=z, yaw=yaw, hands=hands,
-                        lean=(0, -0.02), headlean=0.015)
+                        lean=(0, -0.025), headlean=0.02)
         for sg, sd in [(-1, "L"), (1, "R")]:
             hip = baseline[f"UpperLeg.{sd}"][0]
-            if role == "Female":
-                knee = V((-0.06 + sg * 0.09, -0.20, 0.38))
-                ankle = V((-0.12 + sg * 0.13, -0.10, 0.15))
-            else:
-                knee = V((x + sg * 0.22, y - 0.20, 0.29))
-                ankle = V((x + sg * 0.30, y - 0.48, 0.105))
+            knee = V((x - (0.30 if female else -0.30) + sg * 0.08, -0.25, 0.34))
+            ankle = V((-x + sg * 0.18, -0.52, 0.11))
             baseline[f"UpperLeg.{sd}"] = [hip, knee]
             baseline[f"LowerLeg.{sd}"] = [knee, ankle]
             toe = ankle + V((0, -0.10, -0.035))
