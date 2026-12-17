@@ -8,6 +8,7 @@ import {
   SESSION_STORAGE_KEY,
 } from "./session";
 import { selectNextCard } from "./selectNextCard";
+import type { GameCard } from "../types/game";
 import { shouldOfferAfterDark } from "./progression";
 import { questions } from "../content/questions";
 const settings = {
@@ -94,21 +95,22 @@ describe("seeded content engine", () => {
     expect(accepted.seenCardIds).toEqual(expect.arrayContaining(seenBefore));
     expect(shouldOfferAfterDark(accepted, allContent)).toBe(false);
   });
-  it("exhausts the After Dark questions without repeats and alternates players", () => {
+  it("exhausts the After Dark deck without repeats and alternates players", () => {
     let state = gameReducer(gate(), { type: "accept-dark" });
     const ids = new Set<string>();
     const first = state.currentPlayerIndex;
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 40 && state.status === "playing"; i++) {
       expect(state.status).toBe("playing");
       expect(state.currentPlayerIndex).toBe((first + i) % 2);
       const card = allContent.find((c) => c.id === state.currentCardId)!;
       expect(card.afterDark).toBe(true);
-      expect(card.type).toBe("question");
+      expect(["question", "action"]).toContain(card.type);
       expect(ids.has(card.id)).toBe(false);
       ids.add(card.id);
       state = gameReducer(state, { type: "next" });
     }
     expect(state.status).toBe("complete");
+    expect(ids.size).toBeGreaterThan(20);
   });
   it("never allows After Dark or actions before acceptance, and waits for five questions", () => {
     const base = questions[0];
@@ -128,6 +130,20 @@ describe("seeded content engine", () => {
     expect(
       selectNextCard({ ...state, afterDarkQuestionsShown: 5 }, [action]),
     ).toEqual(action);
+  });
+  it("selects a manifest-backed animated action after the question lead-in", () => {
+    let state = gameReducer(gate(), { type: "accept-dark" });
+    let actionCard: GameCard | undefined;
+    for (let i = 0; i < 20 && state.status === "playing"; i++) {
+      const card = allContent.find((item) => item.id === state.currentCardId)!;
+      if (card.type === "action") {
+        actionCard = card;
+        break;
+      }
+      state = gameReducer(state, { type: "next" });
+    }
+    expect(actionCard?.animationId).toBeTruthy();
+    expect(actionCard?.afterDark).toBe(true);
   });
   it("filters recent action tags for three cards and prefers eligible followups", () => {
     const state = { ...start(), currentIntensity: 3 };

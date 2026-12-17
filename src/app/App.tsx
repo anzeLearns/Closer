@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useGame } from "./GameProvider";
 import { copy } from "../i18n";
-import { questions } from "../content/questions";
 import { SetupScreen, Arrow } from "../components/SetupScreen/SetupScreen";
 import { QuestionCard } from "../components/QuestionCard/QuestionCard";
 import { GameControls } from "../components/GameControls/GameControls";
-import { afterDarkQuestions } from "../content/afterDarkQuestions";
+import { allContent } from "./gameReducer";
 import { AfterDarkGate } from "../components/AfterDarkGate/AfterDarkGate";
 import { AnimationStage } from "../components/AnimationStage/AnimationStage";
 import { RotatePhoneHint } from "../components/RotatePhoneHint/RotatePhoneHint";
@@ -14,7 +13,7 @@ export function App() {
   const t = copy(state.language);
   const [confirming, setConfirming] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
-  const card = [...questions, ...afterDarkQuestions].find(
+  const card = allContent.find(
     (item) => item.id === state.currentCardId,
   );
   useEffect(() => {
