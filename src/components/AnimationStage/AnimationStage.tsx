@@ -30,10 +30,11 @@ class RuntimeBoundary extends Component<
   }
 }
 export function AnimationStage({ card }: { card: GameCard }) {
+  const { state } = useGame();
   const [pack, setPack] = useState<AnimationDefinition["pack"]>("standing");
   let animation: AnimationDefinition | null;
   try {
-    animation = animationForCard(card, pack);
+    animation = animationForCard(card, pack, state.afterDarkAccepted);
   } catch {
     animation = null;
   }

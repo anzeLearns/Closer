@@ -1,8 +1,9 @@
 [
   {
     "pack": "standing",
-    "bytes": 2667236,
+    "bytes": 2787292,
     "clips": [
+      "IDLE_COUPLE_FLOOR_LOTUS_01",
       "IDLE_COUPLE_STAND_01",
       "STAND_APPROACH_FM_01",
       "STAND_APPROACH_MF_01",

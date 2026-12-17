@@ -73,10 +73,10 @@ async function readPack(pack: string) {
 }
 
 describe("Blender production packs", () => {
-  it("ships exactly three small binary packs with all 22 named clips", async () => {
+  it("ships exactly three small binary packs with all 23 named clips", async () => {
     let total = 0;
-    expect(modelManifest).toHaveLength(22);
-    expect(new Set(modelManifest.map((entry) => entry.id)).size).toBe(22);
+    expect(modelManifest).toHaveLength(23);
+    expect(new Set(modelManifest.map((entry) => entry.id)).size).toBe(23);
     for (const pack of ["standing", "seated", "lying"]) {
       const { bytes, document } = await readPack(pack);
       total += bytes.length;

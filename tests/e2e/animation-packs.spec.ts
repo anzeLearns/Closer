@@ -42,7 +42,7 @@ test.describe("Blender animation packs", () => {
   });
 
   const packs = [
-    { pack: "standing", count: 10 },
+    { pack: "standing", count: 11 },
     { pack: "seated", count: 8 },
     { pack: "lying", count: 4 },
   ] as const;

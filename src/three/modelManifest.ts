@@ -28,6 +28,7 @@ const male = { performerRole: "male", receiverRole: "female" } as const;
 // Exact Blender NLA clip names are stable IDs; packs are fetched only on demand.
 export const modelManifest: readonly AnimationDefinition[] = [
   ...packEntries("standing", [
+    { clip: "IDLE_COUPLE_FLOOR_LOTUS_01", durationSeconds: 8 },
     { clip: "IDLE_COUPLE_STAND_01", durationSeconds: 8 },
     { clip: "STAND_APPROACH_FM_01", durationSeconds: 7, ...female },
     { clip: "STAND_APPROACH_MF_01", durationSeconds: 7, ...male },
@@ -95,14 +96,19 @@ export const modelManifest: readonly AnimationDefinition[] = [
     },
   ]),
 ];
-export const defaultAnimation = modelManifest[0];
+export const defaultAnimation = modelManifest.find(
+  (entry) => entry.id === "IDLE_COUPLE_STAND_01",
+)!;
 export function animationForCard(
   card: Pick<GameCard, "type" | "animationId">,
   pack: AnimationDefinition["pack"] = "standing",
+  afterDark = false,
 ): AnimationDefinition {
   const animation =
     card.type === "action"
       ? modelManifest.find((entry) => entry.id === card.animationId)
+      : afterDark
+        ? modelManifest.find((entry) => entry.id === "IDLE_COUPLE_FLOOR_LOTUS_01")
       : modelManifest.find(
           (entry) => entry.pack === pack && entry.clip.startsWith("IDLE_"),
         );

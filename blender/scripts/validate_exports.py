@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def validate_exports():
     report = []
-    for pack, count in [("standing", 10), ("seated", 8), ("lying", 4)]:
+    for pack, count in [("standing", 11), ("seated", 8), ("lying", 4)]:
         path = ROOT / f"public/models/{pack}-pack.glb"
         data = path.read_bytes()
         assert data[:4] == b"glTF"

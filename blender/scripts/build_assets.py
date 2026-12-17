@@ -16,6 +16,7 @@ V = Vector
 FPS = 30
 PACKS = {
     "standing": [
+        ("IDLE_COUPLE_FLOOR_LOTUS_01", 8),
         ("IDLE_COUPLE_STAND_01", 8),
         ("STAND_APPROACH_FM_01", 7),
         ("STAND_APPROACH_MF_01", 7),
@@ -441,6 +442,22 @@ def build_pose(clip, t, role, pack):
     sign = -1 if female else 1
     f = envelope(t)
     sway = math.sin(t * math.tau) * 0.025
+    if clip == "IDLE_COUPLE_FLOOR_LOTUS_01":
+        baseline = pose(role, "seat", sign * 0.39, 0, z=0.56, yaw=-sign * math.pi / 2,
+                        lean=(0, -0.02), headlean=0.015)
+        for sg, sd in [(-1, "L"), (1, "R")]:
+            hip = baseline[f"UpperLeg.{sd}"][0]
+            knee = V((sign * 0.18 + sg * 0.18, -0.24, 0.30))
+            ankle = V((sign * 0.10 + sg * 0.20, -0.04, 0.115))
+            baseline[f"UpperLeg.{sd}"] = [hip, knee]
+            baseline[f"LowerLeg.{sd}"] = [knee, ankle]
+            toe = ankle + V((0, -0.10, -0.035))
+            baseline[f"Foot.{sd}"] = [ankle, toe]
+            baseline[f"Toe.{sd}"] = [toe, toe + V((0, -0.055, -0.01))]
+        for name in ["Spine1", "Chest", "Neck", "Head"]:
+            for j in [0, 1]:
+                baseline[name][j].z += math.sin(t * math.tau) * 0.006
+        return baseline
     baseline = pose(
         role,
         "stand" if pack == "standing" else "seat" if pack == "seated" else "lie",
