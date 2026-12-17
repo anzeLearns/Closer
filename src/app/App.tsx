@@ -93,7 +93,7 @@ export function App() {
             }
           >
             <QuestionCard card={card} />
-            {state.afterDarkAccepted && <AnimationStage />}
+            {state.afterDarkAccepted && <AnimationStage card={card} />}
           </div>
           <GameControls />
         </>

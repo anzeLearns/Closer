@@ -1,14 +1,98 @@
+import {
+  Component,
+  Suspense,
+  lazy,
+  useCallback,
+  useState,
+  type ReactNode,
+} from "react";
 import { useGame } from "../../app/GameProvider";
 import { copy } from "../../i18n";
-export function AnimationStage() {
-  const { state } = useGame();
+import { playerName } from "../../engine/substitutions";
+import { animationForCard } from "../../three/modelManifest";
+import type { AnimationDefinition, GameCard } from "../../types/game";
+
+// Neither Three.js nor GLB bytes are requested while Classic or the invitation is open.
+const CoupleScene = lazy(() => import("../../three/CoupleScene"));
+class RuntimeBoundary extends Component<
+  { children: ReactNode; onFailure: () => void },
+  { failed: boolean }
+> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onFailure();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+export function AnimationStage({ card }: { card: GameCard }) {
+  let animation: AnimationDefinition | null;
+  try {
+    animation = animationForCard(card);
+  } catch {
+    animation = null;
+  }
   return (
-    <aside className="connection-stage">
-      <div className="connection-art" aria-hidden="true">
-        <span />
-        <span />
+    <StageContent
+      key={animation?.file ?? "unavailable"}
+      animation={animation}
+    />
+  );
+}
+function StageContent({
+  animation,
+}: {
+  animation: AnimationDefinition | null;
+}) {
+  const { state } = useGame();
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const onReady = useCallback(() => setReady(true), []);
+  const onFailure = useCallback(() => setFailed(true), []);
+  const t = copy(state.language);
+  const fallback = failed || !animation;
+  return (
+    <aside
+      className="connection-stage"
+      data-testid="animation-stage"
+      data-render-state={fallback ? "fallback" : ready ? "ready" : "loading"}
+      aria-label={t.stageText}
+    >
+      <div className="stage-visual">
+        {(!ready || fallback) && (
+          <div className="connection-art" aria-hidden="true">
+            <span />
+            <span />
+          </div>
+        )}
+        {!fallback && animation && (
+          <div className={`stage-canvas ${ready ? "is-ready" : ""}`}>
+            <RuntimeBoundary onFailure={onFailure}>
+              <Suspense fallback={null}>
+                <CoupleScene
+                  animation={animation}
+                  onReady={onReady}
+                  onFailure={onFailure}
+                />
+              </Suspense>
+            </RuntimeBoundary>
+          </div>
+        )}
       </div>
-      <p>{copy(state.language).stageText}</p>
+      <div className="stage-names" aria-label={t.stagePlayers}>
+        {state.players.slice(0, 2).map((player, index) => (
+          <span key={player.id}>
+            {playerName(player, index, state.language)}
+          </span>
+        ))}
+      </div>
+      <p role="status">
+        {fallback ? t.stageFallback : ready ? t.stageText : t.stageLoading}
+      </p>
     </aside>
   );
 }
