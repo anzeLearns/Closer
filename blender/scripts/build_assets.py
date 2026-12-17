@@ -278,6 +278,38 @@ def character(role):
     obj["role"] = role.lower()
     obj["silhouette"] = "adult faceless fitted bodysuit"
     rig["role"] = role.lower()
+    # High-contrast facial and wardrobe details keep the original lightweight
+    # rigs readable in the web stage without external textures.
+    skin = material(f"{role}_Skin", (0.72, 0.30, 0.32) if female else (0.28, 0.42, 0.72))
+    hair = material(f"{role}_Hair", (0.08, 0.025, 0.02) if female else (0.025, 0.018, 0.012))
+    eye = material(f"{role}_Eyes", (0.96, 0.96, 0.96))
+    pupil = material(f"{role}_Pupils", (0.015, 0.01, 0.02))
+
+    def detail(name, loc, scale, mat, bone="Head", segments=16):
+        bpy.ops.mesh.primitive_uv_sphere_add(
+            segments=segments, ring_count=10, location=loc
+        )
+        item = bpy.context.object
+        item.name = f"{role}_{name}"
+        item.scale = scale
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        item.data.materials.append(mat)
+        for poly in item.data.polygons:
+            poly.use_smooth = True
+        world = item.matrix_world.copy()
+        item.parent = rig
+        item.parent_type = "BONE"
+        item.parent_bone = bone
+        item.matrix_world = world
+        return item
+
+    # Face points toward -Y in the rest pose.
+    for side in (-1, 1):
+        detail("EyeWhite", (side * 0.038, -0.087, 1.69), (0.018, 0.010, 0.014), eye)
+        detail("Pupil", (side * 0.038, -0.097, 1.69), (0.008, 0.004, 0.008), pupil)
+    detail("HairCap", (0, 0.012, 1.765), (0.108, 0.102, 0.070), hair)
+    # A small collar/neck accent adds clothing separation without changing the rig.
+    detail("Collar", (0, -0.012, 1.485), (0.082, 0.070, 0.028), skin, bone="Neck")
     return rig, obj
 
 
