@@ -380,19 +380,6 @@ select {
   margin: 4px 0 0 22px;
   color: var(--muted);
 }
-.challenge-option {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: -4px 0 0 22px;
-  color: var(--muted);
-  font-size: 13px;
-}
-.challenge-option input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--primary);
-}
 .challenge-toggle {
   display: flex;
   align-items: center;
