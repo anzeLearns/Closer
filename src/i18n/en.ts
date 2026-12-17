@@ -33,6 +33,7 @@ export const en = {
   note: "One phone. Real conversations. No wrong answers.",
   classic: "CLASSIC",
   afterDark: "After Dark · 18+",
+  challenge: "CHALLENGE",
   later: "Coming in a later phase",
   next: "Next question",
   skip: "Skip",

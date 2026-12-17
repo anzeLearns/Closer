@@ -142,6 +142,12 @@ p {
   min-height: 0;
   padding-top: 24px;
 }
+.challenge-screen .category {
+  color: var(--primary);
+}
+.challenge-screen .question-body h1 {
+  letter-spacing: -1.3px;
+}
 .category {
   align-self: flex-start;
   color: var(--pressed);

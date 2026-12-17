@@ -9,11 +9,13 @@ export function QuestionCard({ card }: { card: GameCard }) {
   const category = categories[card.category as keyof typeof categories];
   return (
     <section
-      className="question-screen"
+      className={`question-screen ${card.type === "action" ? "challenge-screen" : ""}`}
       aria-label={state.afterDarkAccepted ? t.afterDark : t.classic}
     >
       <span className="category">
-        {state.afterDarkAccepted
+        {card.type === "action"
+          ? t.challenge
+          : state.afterDarkAccepted
           ? t.afterDark
           : (category?.[state.language] ?? t.classic)}
       </span>

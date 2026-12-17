@@ -34,6 +34,7 @@ export const sl: Record<keyof typeof en, string> = {
   note: "En telefon. Pravi pogovori. Brez napačnih odgovorov.",
   classic: "CLASSIC",
   afterDark: "After Dark · 18+",
+  challenge: "IZZIV",
   later: "Na voljo v prihodnji fazi",
   next: "Naslednje vprašanje",
   skip: "Preskoči",
