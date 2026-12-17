@@ -831,6 +831,24 @@ body,
   color: var(--muted);
   max-width: 220px;
 }
+
+/* After Dark stays vertical on every device. */
+.dark-shell {
+  max-width: 420px;
+  max-height: none;
+}
+.dark-content {
+  grid-template-columns: 1fr;
+  grid-template-rows: 52% 48%;
+}
+.dark-content .question-screen {
+  padding-right: 0;
+}
+.connection-stage {
+  border-left: 0;
+  border-top: 1px solid var(--border);
+  padding: 10px;
+}
 .connection-art {
   display: flex;
   align-items: center;
@@ -929,6 +947,27 @@ body,
   .rotation-overlay .secondary-button {
     min-height: 44px;
   }
+}
+
+/* After Dark is portrait-first everywhere; landscape devices use the same
+   stacked layout without a rotation prompt or transition animation. */
+.dark-shell {
+  max-width: 420px;
+  max-height: none;
+}
+.dark-content {
+  grid-template-columns: 1fr;
+  grid-template-rows: 52% 48%;
+}
+.dark-content .question-screen {
+  padding-right: 0;
+}
+.connection-stage {
+  border-left: 0;
+  border-top: 1px solid var(--border);
+}
+.rotation-overlay {
+  display: none !important;
 }
 @media (orientation: landscape) and (max-height: 600px) {
   .dark-shell {

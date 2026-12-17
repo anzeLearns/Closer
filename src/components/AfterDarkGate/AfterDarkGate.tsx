@@ -1,6 +1,5 @@
 import { useGame } from "../../app/GameProvider";
 import { copy } from "../../i18n";
-import { RotatePhoneHint } from "../RotatePhoneHint/RotatePhoneHint";
 export function AfterDarkGate() {
   const { state, dispatch } = useGame();
   const t = copy(state.language);
@@ -12,7 +11,6 @@ export function AfterDarkGate() {
           <h1 id="gate-title">{t.gateTitle}</h1>
           <p>{t.gateText}</p>
         </div>
-        <RotatePhoneHint />
       </div>
       <div className="gate-buttons">
         <button

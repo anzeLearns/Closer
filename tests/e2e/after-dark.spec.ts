@@ -22,24 +22,11 @@ for (const language of ["en", "sl"] as const) {
         exact: true,
       })
       .click();
-    const portrait = page.viewportSize()!.height > page.viewportSize()!.width;
     const continueButton = page.getByRole("button", {
       name: language === "en" ? "Continue portrait" : "Nadaljuj pokončno",
       exact: true,
     });
-    if (portrait) {
-      await expect(continueButton).toBeVisible();
-      const original = page.viewportSize()!;
-      await page.setViewportSize({ width: 844, height: 390 });
-      await expect(continueButton).not.toBeVisible();
-      await page.setViewportSize(original);
-      await expect(continueButton).toBeVisible();
-      await page.screenshot({
-        path: `test-results/${testInfo.project.name}-${language}-rotation.png`,
-        animations: "disabled",
-      });
-      await continueButton.click();
-    } else await expect(continueButton).not.toBeVisible();
+    await expect(continueButton).not.toBeVisible();
     const stage = page.getByTestId("animation-stage");
     await expect(stage).toHaveAttribute("data-render-state", "ready");
     await expect(stage.locator(".stage-names span")).toHaveText(
@@ -60,7 +47,6 @@ for (const language of ["en", "sl"] as const) {
       "data-card-id",
       firstId,
     );
-    await expect(continueButton).not.toBeVisible();
     const next = page.getByRole("button", {
       name: language === "en" ? "Next question" : "Naslednje vprašanje",
       exact: true,

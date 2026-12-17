@@ -7,7 +7,6 @@ import { GameControls } from "../components/GameControls/GameControls";
 import { allContent } from "./gameReducer";
 import { AfterDarkGate } from "../components/AfterDarkGate/AfterDarkGate";
 import { AnimationStage } from "../components/AnimationStage/AnimationStage";
-import { RotatePhoneHint } from "../components/RotatePhoneHint/RotatePhoneHint";
 export function App() {
   const { state, dispatch } = useGame();
   const t = copy(state.language);
@@ -115,31 +114,6 @@ export function App() {
             <Arrow />
           </button>
         </section>
-      )}
-      {state.afterDarkAccepted && !state.portraitAllowed && (
-        <div
-          className="rotation-overlay"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="rotation-title"
-        >
-          <RotatePhoneHint />
-          <h2 id="rotation-title">{t.rotateTitle}</h2>
-          <p>{t.rotateText}</p>
-          <button
-            autoFocus
-            className="secondary-button"
-            onClick={() => dispatch({ type: "continue-portrait" })}
-          >
-            {t.portrait}
-          </button>
-          <button
-            className="exit-dark"
-            onClick={() => dispatch({ type: "exit-dark" })}
-          >
-            {t.exitDark}
-          </button>
-        </div>
       )}
       <dialog
         ref={dialog}
