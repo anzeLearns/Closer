@@ -1,5 +1,3 @@
-import { questions } from "../content/questions";
-import { afterDarkQuestions } from "../content/afterDarkQuestions";
 import { threshold } from "./progression";
 import type { Language, SessionState, SetupSettings } from "../types/game";
 export function createSession(language: Language, seed = 1): SessionState {
@@ -155,28 +153,9 @@ export function isValidSession(value: unknown): value is SessionState {
     )
       return false;
   }
-  const catalog = [...questions, ...afterDarkQuestions];
-  const ids = new Set(catalog.map((card) => card.id));
-  if (
-    !s.seenCardIds.every((id) => ids.has(id)) ||
-    !s.recentCardIds.every((id) => ids.has(id) && s.seenCardIds.includes(id))
-  )
-    return false;
-  const current = catalog.find((card) => card.id === s.currentCardId);
-  if (s.currentCardId !== null && !current) return false;
-  if (s.status === "playing" && current?.afterDark !== s.afterDarkAccepted)
-    return false;
-  if (
-    s.status === "gate" &&
-    (current?.afterDark ||
-      s.seenCardIds.filter((id) =>
-        catalog.find((card) => card.id === id && !card.afterDark),
-      ).length < 15 ||
-      s.seenCardIds.filter((id) =>
-        catalog.find((card) => card.id === id && card.intensity === 3),
-      ).length < 3)
-  )
-    return false;
+  // Content IDs are intentionally not validated here: new packs can be added
+  // between releases, and a restored session should remain playable through a
+  // content migration instead of dropping the player back at setup.
   return true;
 }
 export function loadSession(

@@ -184,13 +184,6 @@ p {
   font-size: 16px;
   margin-top: 24px;
 }
-.question-helper {
-  color: var(--pressed);
-  font-size: 14px;
-  line-height: 1.45;
-  margin-top: 10px;
-  max-width: 38rem;
-}
 .game-controls {
   display: flex;
   justify-content: space-between;
@@ -564,6 +557,48 @@ dialog p {
     width: 56px;
     height: 56px;
     border-radius: 19px;
+  }
+}
+/* Phone landscape has too little vertical room for the wide animation split.
+   Keep the rotation prompt available and use the portrait-style stacked stage. */
+@media (orientation: landscape) and (max-width: 700px) {
+  .dark-shell {
+    max-width: 420px;
+    max-height: none;
+  }
+  .dark-content {
+    grid-template-columns: 1fr;
+    grid-template-rows: 52% 48%;
+  }
+  .dark-content .question-screen {
+    padding-right: 0;
+  }
+  .connection-stage {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+    padding: 10px;
+  }
+  .rotation-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: rgba(16, 10, 18, 0.97);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding: 28px;
+    text-align: center;
+    color: var(--text);
+  }
+  .rotation-overlay p {
+    color: var(--muted);
+    line-height: 1.5;
+    max-width: 300px;
+  }
+  .rotation-overlay .exit-dark {
+    align-self: center;
   }
 }
 @media (max-width: 350px) {

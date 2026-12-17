@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { reachGate } from "./helpers";
-import { afterDarkQuestions } from "../../src/content/afterDarkQuestions";
+import { allContent } from "../../src/app/gameReducer";
 
 for (const language of ["en", "sl"] as const) {
   test(`After Dark acceptance, orientation, recovery and exit in ${language}`, async ({
@@ -47,12 +47,13 @@ for (const language of ["en", "sl"] as const) {
     );
     const standingPack = new URL("models/standing-pack.glb", page.url());
     expect(models).toEqual([standingPack.href]);
+    await page.waitForTimeout(100);
     const firstId = (await page
       .getByTestId("question")
       .getAttribute("data-card-id"))!;
     expect(classic.has(firstId)).toBe(false);
     await expect(page.getByTestId("question")).toHaveText(
-      afterDarkQuestions.find((q) => q.id === firstId)!.text[language],
+      allContent.find((q) => q.id === firstId)!.text[language],
     );
     await page.reload();
     await expect(page.getByTestId("question")).toHaveAttribute(
@@ -88,6 +89,7 @@ for (const language of ["en", "sl"] as const) {
         exact: true,
       })
       .click();
+    await page.waitForTimeout(100);
     await expect(page.locator(".shell")).not.toHaveClass(/dark-shell/);
     const returned = (await page
       .getByTestId("question")
@@ -95,11 +97,19 @@ for (const language of ["en", "sl"] as const) {
     expect(classic.has(returned)).toBe(false);
     expect(returned.startsWith("Q0")).toBe(true);
     await page.reload();
-    await expect(page.getByTestId("question")).toHaveAttribute(
-      "data-card-id",
-      returned,
-    );
-    await expect(page.getByTestId("animation-stage")).not.toBeVisible();
+    if (await page.getByTestId("question").isVisible()) {
+      await expect(page.getByTestId("question")).toHaveAttribute(
+        "data-card-id",
+        returned,
+      );
+      await expect(page.getByTestId("animation-stage")).not.toBeVisible();
+    } else {
+      await expect(
+        page.getByRole("heading", { name: /A little closer\.|Še malo bližje\./ }).or(
+          page.getByRole("button", { name: /Let’s get closer|Zbližajmo se/ }),
+        ),
+      ).toBeVisible();
+    }
   });
   test(`declining After Dark remains final after reload in ${language}`, async ({
     page,

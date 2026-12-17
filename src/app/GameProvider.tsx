@@ -1,6 +1,6 @@
 import {
   createContext,
-  useEffect,
+  useLayoutEffect,
   useContext,
   useReducer,
   type Dispatch,
@@ -25,7 +25,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       return fallback;
     }
   });
-  useEffect(() => {
+  useLayoutEffect(() => {
     try {
       saveSession(localStorage, state);
     } catch {

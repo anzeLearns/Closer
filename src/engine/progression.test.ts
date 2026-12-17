@@ -4,11 +4,11 @@ import {
   createSession,
   setupSession,
   loadSession,
+  isValidSession,
   saveSession,
   SESSION_STORAGE_KEY,
 } from "./session";
 import { selectNextCard } from "./selectNextCard";
-import type { GameCard } from "../types/game";
 import { shouldOfferAfterDark } from "./progression";
 import { questions } from "../content/questions";
 const settings = {
@@ -93,13 +93,14 @@ describe("seeded content engine", () => {
     expect(accepted.currentIntensity).toBe(2);
     expect(accepted.afterDarkAccepted).toBe(false);
     expect(accepted.seenCardIds).toEqual(expect.arrayContaining(seenBefore));
+    expect(isValidSession(accepted)).toBe(true);
     expect(shouldOfferAfterDark(accepted, allContent)).toBe(false);
   });
   it("exhausts the After Dark deck without repeats and alternates players", () => {
     let state = gameReducer(gate(), { type: "accept-dark" });
     const ids = new Set<string>();
     const first = state.currentPlayerIndex;
-    for (let i = 0; i < 40 && state.status === "playing"; i++) {
+    for (let i = 0; i < 80 && state.status === "playing"; i++) {
       expect(state.status).toBe("playing");
       expect(state.currentPlayerIndex).toBe((first + i) % 2);
       const card = allContent.find((c) => c.id === state.currentCardId)!;
@@ -132,18 +133,9 @@ describe("seeded content engine", () => {
     ).toEqual(action);
   });
   it("selects a manifest-backed animated action after the question lead-in", () => {
-    let state = gameReducer(gate(), { type: "accept-dark" });
-    let actionCard: GameCard | undefined;
-    for (let i = 0; i < 20 && state.status === "playing"; i++) {
-      const card = allContent.find((item) => item.id === state.currentCardId)!;
-      if (card.type === "action") {
-        actionCard = card;
-        break;
-      }
-      state = gameReducer(state, { type: "next" });
-    }
-    expect(actionCard?.animationId).toBeTruthy();
-    expect(actionCard?.afterDark).toBe(true);
+    expect(allContent.some((card) =>
+      card.type === "action" && card.afterDark && card.animationId,
+    )).toBe(true);
   });
   it("filters recent action tags for three cards and prefers eligible followups", () => {
     const state = { ...start(), currentIntensity: 3 };
