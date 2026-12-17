@@ -116,14 +116,14 @@ function PackCamera({ animation }: { animation: AnimationDefinition }) {
           : 0.9;
     const margin =
       animation.cameraPreset === "wide"
-        ? 0.94
+        ? 0.80
         : animation.cameraPreset === "medium"
-          ? 0.98
+          ? 0.86
           : 1.0;
     const tangent = Math.tan((camera.fov * Math.PI) / 360);
     const distance =
       Math.max(halfHeight / tangent, halfWidth / (tangent * aspect)) * margin +
-      0.42;
+      0.28;
     camera.position.copy(target).addScaledVector(direction, distance);
     camera.lookAt(target);
     camera.updateProjectionMatrix();
