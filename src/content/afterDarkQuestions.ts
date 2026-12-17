@@ -135,7 +135,7 @@ export const afterDarkQuestions: GameCard[] = [
     intensity: 4,
     text: {
       en: "Where would you want me to kiss you right now?",
-      sl: "Kje bi želel, da te zdaj poljubim?",
+      sl: "Kje bi želel/a, da te zdaj poljubim?",
     },
     target: "current",
     afterDark: true,
@@ -151,7 +151,7 @@ export const afterDarkQuestions: GameCard[] = [
     intensity: 4,
     text: {
       en: "What would you like me to whisper to you?",
-      sl: "Kaj bi želel, da ti zašepetam?",
+      sl: "Kaj bi želel/a, da ti zašepetam?",
     },
     target: "current",
     afterDark: true,
@@ -183,7 +183,7 @@ export const afterDarkQuestions: GameCard[] = [
     intensity: 5,
     text: {
       en: "Would you rather lead or follow tonight?",
-      sl: "Bi nocoj raje vodil ali sledil?",
+      sl: "Bi nocoj raje vodil/a ali sledil/a?",
     },
     target: "current",
     afterDark: true,
@@ -231,7 +231,7 @@ export const afterDarkQuestions: GameCard[] = [
     intensity: 5,
     text: {
       en: "Which piece of my clothing would you choose first?",
-      sl: "Kateri kos mojih oblačil bi najprej izbral?",
+      sl: "Kateri kos mojih oblačil bi najprej izbral/a?",
     },
     target: "current",
     afterDark: true,
@@ -279,7 +279,7 @@ export const afterDarkQuestions: GameCard[] = [
     intensity: 5,
     text: {
       en: "What would make you feel completely desired?",
-      sl: "Zaradi česa bi se počutil popolnoma zaželenega?",
+      sl: "Zaradi česa bi se počutil/a popolnoma zaželeno?",
     },
     target: "current",
     afterDark: true,

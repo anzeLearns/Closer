@@ -57,7 +57,7 @@ export const questions: GameCard[] = [
     "Q0005",
     0,
     "Would you rather know your future or change your past?",
-    "Bi raje poznal prihodnost ali spremenil preteklost?",
+    "Bi raje poznal/a prihodnost ali spremenil/a preteklost?",
   ),
   classicQuestion(
     "Q0006",
@@ -69,7 +69,7 @@ export const questions: GameCard[] = [
     "Q0007",
     0,
     "Which fictional world would you live in for one year?",
-    "V katerem izmišljenem svetu bi živel eno leto?",
+    "V katerem izmišljenem svetu bi živel/a eno leto?",
   ),
   classicQuestion(
     "Q0008",
@@ -87,13 +87,13 @@ export const questions: GameCard[] = [
     "Q0010",
     0,
     "What is the worst fashion trend you have followed?",
-    "Kateremu slabemu modnemu trendu si sledil?",
+    "Kateremu slabemu modnemu trendu si sledil/a?",
   ),
   classicQuestion(
     "Q0011",
     0,
     "If money did not matter, where would you live for a year?",
-    "Kje bi živel eno leto, če denar ne bi bil pomemben?",
+    "Kje bi živel/a eno leto, če denar ne bi bil pomemben?",
   ),
   classicQuestion(
     "Q0012",
@@ -185,7 +185,7 @@ export const questions: GameCard[] = [
     "Q0202",
     2,
     "What surprised you most after getting to know me?",
-    "Kaj te je najbolj presenetilo, ko si me bolje spoznal?",
+    "Kaj te je najbolj presenetilo, ko si me bolje spoznal/a?",
   ),
   classicQuestion(
     "Q0203",
@@ -221,7 +221,7 @@ export const questions: GameCard[] = [
     "Q0208",
     2,
     "What is one memory of us you would relive?",
-    "Kateri najin spomin bi želel ponovno doživeti?",
+    "Kateri najin spomin bi želel/a ponovno doživeti?",
   ),
   classicQuestion(
     "Q0209",
@@ -233,7 +233,7 @@ export const questions: GameCard[] = [
     "Q0210",
     2,
     "When have you felt most supported by me?",
-    "Kdaj si se ob meni počutil najbolj podprtega?",
+    "Kdaj si se ob meni počutil/a najbolj podprto?",
   ),
   classicQuestion(
     "Q0211",
@@ -252,13 +252,13 @@ export const questions: GameCard[] = [
     "Q0301",
     3,
     "What did you physically notice first about me?",
-    "Kaj si najprej fizično opazil na meni?",
+    "Kaj si najprej fizično opazil/a na meni?",
   ),
   classicQuestion(
     "Q0302",
     3,
     "When did you first find me genuinely attractive?",
-    "Kdaj sem se ti prvič zdel res privlačen?",
+    "Kdaj sem se ti prvič zdel/a res privlačen/na?",
   ),
   classicQuestion(
     "Q0303",
@@ -276,7 +276,7 @@ export const questions: GameCard[] = [
     "Q0305",
     3,
     "When did you first want to kiss me?",
-    "Kdaj si me prvič želel poljubiti?",
+    "Kdaj si me prvič želel/a poljubiti?",
   ),
   classicQuestion(
     "Q0306",
@@ -300,7 +300,7 @@ export const questions: GameCard[] = [
     "Q0309",
     3,
     "What colour underwear do you think I wore on our first date?",
-    "Kakšne barve spodnje perilo misliš, da sem imel na prvem zmenku?",
+    "Kakšne barve spodnje perilo misliš, da sem imel/a na prvem zmenku?",
   ),
   classicQuestion(
     "Q0310",
