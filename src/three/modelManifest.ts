@@ -97,6 +97,25 @@ export const modelManifest: readonly AnimationDefinition[] = [
   ]),
 ];
 export const defaultAnimation = modelManifest[0];
+
+// Each rendered pose has an MP4 and a same-size WebP poster under public/media.
+// Unlisted clips retain the original interactive GLB renderer.
+export const poseVideos: ReadonlyMap<string, string> = new Map([
+  ["IDLE_COUPLE_FLOOR_LOTUS_01", "closer-seated"],
+  ["STAND_APPROACH_FM_01", "closer-approach"],
+  ["STAND_HUG_FRONT_01", "closer-hug"],
+  ["STAND_KISS_01", "closer-kiss"],
+  ["STAND_NECK_KISS_MF_01", "closer-neck-male"],
+  ["STAND_NECK_KISS_FM_01", "closer-neck-female"],
+  ["SEATED_PULL_CLOSER_MF_01", "closer-draw-close"],
+  ["SEATED_SIDE_LAP_FM_01", "closer-side-lap"],
+  ["SEATED_FACE_LAP_FM_01", "closer-seated-kiss"],
+  ["SEATED_ROLE_SWAP_01", "closer-take-turns"],
+  ["LYING_SIDE_BY_SIDE_01", "closer-side-by-side"],
+  ["LYING_MOVE_CLOSER_FM_01", "closer-lying-female"],
+  ["LYING_MOVE_CLOSER_MF_01", "closer-lying-male"],
+]);
+
 export function animationForCard(
   card: Pick<GameCard, "type" | "animationId">,
   pack: AnimationDefinition["pack"] = "standing",

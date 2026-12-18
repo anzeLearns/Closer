@@ -1109,7 +1109,7 @@ body,
 }
 
 /* Preserve the entire pose and keep player names outside the frame. */
-.stage-visual .seated-loop {
+.stage-visual .pose-loop {
   position: absolute;
   inset: 0;
   width: 100%;

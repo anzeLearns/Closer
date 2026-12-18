@@ -9,9 +9,9 @@ import {
 import { useGame } from "../../app/GameProvider";
 import { copy } from "../../i18n";
 import { playerName } from "../../engine/substitutions";
-import { animationForCard } from "../../three/modelManifest";
+import { animationForCard, poseVideos } from "../../three/modelManifest";
 import type { AnimationDefinition, GameCard } from "../../types/game";
-import { SeatedLoop } from "./SeatedLoop";
+import { PoseLoop } from "./PoseLoop";
 
 // Neither Three.js nor GLB bytes are requested while Classic or the invitation is open.
 const CoupleScene = lazy(() => import("../../three/CoupleScene"));
@@ -40,22 +40,21 @@ export function AnimationStage({ card }: { card: GameCard }) {
     animation = null;
   }
   if (animation && animation.pack !== pack) setPack(animation.pack);
-  // The floor idle and standing actions share a GLB name but use different players.
-  const floorIdle = animation?.clip === "IDLE_COUPLE_FLOOR_LOTUS_01";
+  const video = animation ? poseVideos.get(animation.clip) : undefined;
   return (
     <StageContent
-      key={floorIdle ? "seated-loop" : animation?.file ?? "unavailable"}
+      key={video ?? animation?.file ?? "unavailable"}
       animation={animation}
-      floorIdle={floorIdle}
+      video={video}
     />
   );
 }
 function StageContent({
   animation,
-  floorIdle,
+  video,
 }: {
   animation: AnimationDefinition | null;
-  floorIdle: boolean;
+  video: string | undefined;
 }) {
   const { state } = useGame();
   const [ready, setReady] = useState(false);
@@ -72,16 +71,20 @@ function StageContent({
       aria-label={t.stageText}
     >
       <div className="stage-visual">
-        {(fallback || (!floorIdle && !ready)) && (
+        {(fallback || (!video && !ready)) && (
           <div className="connection-art" aria-hidden="true">
             <span />
             <span />
           </div>
         )}
-        {!fallback && floorIdle && (
-          <SeatedLoop onReady={onReady} onFailure={onFailure} />
+        {!fallback && video && (
+          <PoseLoop
+            media={`${import.meta.env.BASE_URL}media/${video}`}
+            onReady={onReady}
+            onFailure={onFailure}
+          />
         )}
-        {!fallback && !floorIdle && animation && (
+        {!fallback && !video && animation && (
           <div className={`stage-canvas ${ready ? "is-ready" : ""}`}>
             <RuntimeBoundary onFailure={onFailure}>
               <Suspense fallback={null}>

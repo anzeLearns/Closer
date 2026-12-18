@@ -1,8 +1,9 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import react from "@vitejs/plugin-react";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
-import { modelManifest } from "../../src/three/modelManifest";
+import { modelManifest, poseVideos } from "../../src/three/modelManifest";
 
 test.describe("Blender animation packs", () => {
   test.describe.configure({ mode: "default", timeout: 120_000 });
@@ -41,6 +42,67 @@ test.describe("Blender animation packs", () => {
     fixtureScript = entry.code;
   });
 
+  async function openFixture(page: Page, baseURL: string) {
+    // Serve the fixture on the site origin so the normal GLB requests use its real base path.
+    const fixtureUrl = new URL("__animation-test.html", baseURL);
+    const styles = readFileSync(new URL("../../src/styles/global.css", import.meta.url), "utf8");
+    await page.route(fixtureUrl.href, (route) =>
+      route.fulfill({
+        contentType: "text/html",
+        body: `<!doctype html>
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <style>
+            ${styles}
+            body { margin: 0; background: #100a12; color: white; }
+            #root { display: block; padding: 0; }
+            .connection-stage { width: 100%; height: 340px; }
+          </style>
+          <div id="root"></div>`,
+      }),
+    );
+    await page.goto(fixtureUrl.href);
+    await page.addScriptTag({ content: fixtureScript });
+    const clipPicker = page.getByLabel("Clip");
+    await expect(clipPicker).toBeVisible();
+    return clipPicker;
+  }
+
+  test("unmapped clips retain transparent, capped-DPR WebGL and recover from context loss", async ({ page, baseURL }) => {
+    const picker = await openFixture(page, baseURL!);
+    const stage = page.getByTestId("animation-stage");
+    await picker.selectOption("STAND_APPROACH_MF_01");
+    await expect(stage).toHaveAttribute("data-render-state", "ready");
+    const canvas = stage.locator("canvas");
+    const settings = await canvas.evaluate(el => {
+      const c = el as HTMLCanvasElement;
+      const gl = c.getContext("webgl2")!;
+      return {
+        alpha: gl.getContextAttributes()!.alpha,
+        dpr: c.width / c.clientWidth,
+        transparent: gl.getParameter(gl.COLOR_CLEAR_VALUE)[3],
+      };
+    });
+    expect(settings.alpha).toBe(true);
+    expect(settings.transparent).toBe(0);
+    expect(settings.dpr).toBeLessThanOrEqual(1.76);
+    await canvas.evaluate(el =>
+      el.dispatchEvent(new Event("webglcontextlost", { cancelable: true })),
+    );
+    await expect(stage).toHaveAttribute("data-render-state", "fallback");
+    await expect(stage.locator(".connection-art")).toBeVisible();
+    await picker.selectOption("STAND_HUG_FRONT_01");
+    await expect(stage.locator("video")).toBeVisible();
+  });
+
+  test("a missing GLB leaves the silhouette on unrendered clips", async ({ page, baseURL }) => {
+    await page.route("**/models/*.glb", route => route.fulfill({ status: 404 }));
+    const picker = await openFixture(page, baseURL!);
+    await picker.selectOption("IDLE_COUPLE_STAND_01");
+    const stage = page.getByTestId("animation-stage");
+    await expect(stage).toHaveAttribute("data-render-state", "fallback");
+    await expect(stage.locator(".connection-art")).toBeVisible();
+  });
+
   const packs = [
     { pack: "standing", count: 11 },
     { pack: "seated", count: 8 },
@@ -59,26 +121,8 @@ test.describe("Blender animation packs", () => {
       const errors: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
 
-      // Serve the fixture on the site origin so the normal GLB requests use its real base path.
-      const fixtureUrl = new URL("__animation-test.html", baseURL!);
-      await page.route(fixtureUrl.href, (route) =>
-        route.fulfill({
-          contentType: "text/html",
-          body: `<!doctype html>
-            <meta name="viewport" content="width=device-width, initial-scale=1">
-            <style>
-              body { margin: 0; background: #100a12; color: white; }
-              .stage-visual { position: relative; width: 100%; height: 300px; }
-              .stage-canvas { position: absolute; inset: 0; }
-            </style>
-            <div id="root"></div>`,
-        }),
-      );
-      await page.goto(fixtureUrl.href);
-      await page.addScriptTag({ content: fixtureScript });
+      const clipPicker = await openFixture(page, baseURL!);
       expect(errors).toEqual([]);
-      const clipPicker = page.getByLabel("Clip");
-      await expect(clipPicker).toBeVisible();
       if (pack === "standing")
         await page.getByRole("button", { name: "English" }).click();
 
@@ -86,10 +130,14 @@ test.describe("Blender animation packs", () => {
       const canvas = stage.locator("canvas");
       for (const animation of entries) {
         await test.step(animation.clip, async () => {
-          if (animation.clip === "IDLE_COUPLE_FLOOR_LOTUS_01") {
+          const media = poseVideos.get(animation.clip);
+          if (media) {
             await clipPicker.selectOption(animation.clip);
             await expect(stage).toHaveAttribute("data-render-state", "ready");
-            await expect(stage.locator(".seated-loop")).toBeVisible();
+            const player = stage.locator("video.pose-loop");
+            await expect(player).toHaveAttribute("src", new URL(`media/${media}.mp4`, baseURL).pathname);
+            await expect(player).toHaveAttribute("poster", new URL(`media/${media}.webp`, baseURL).pathname);
+            await expect.poll(() => player.evaluate(el => (el as HTMLVideoElement).currentTime)).toBeGreaterThan(0);
             await expect(canvas).toHaveCount(0);
             return;
           }

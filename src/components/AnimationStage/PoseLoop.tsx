@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 
-const media = `${import.meta.env.BASE_URL}media/closer-seated`;
-const poster = `${media}.webp`;
 const motionQuery = "(prefers-reduced-motion: reduce)";
 
-export function SeatedLoop({
+export function PoseLoop({
+  media,
   onReady,
   onFailure,
 }: {
+  media: string;
   onReady: () => void;
   onFailure: () => void;
 }) {
+  const poster = `${media}.webp`;
   const video = useRef<HTMLVideoElement>(null);
   const [reducedMotion, setReducedMotion] = useState(
     () => window.matchMedia(motionQuery).matches,
@@ -53,7 +54,7 @@ export function SeatedLoop({
   if (still)
     return (
       <img
-        className="seated-loop"
+        className="pose-loop"
         src={poster}
         alt=""
         onLoad={onReady}
@@ -64,7 +65,7 @@ export function SeatedLoop({
   return (
     <video
       ref={video}
-      className="seated-loop"
+      className="pose-loop"
       aria-hidden="true"
       src={`${media}.mp4`}
       poster={poster}

@@ -32,7 +32,7 @@ for (const language of ["en", "sl"] as const) {
     await expect(stage.locator(".stage-names span")).toHaveText(
       language === "en" ? ["HER", "HIM"] : ["ONA", "ON"],
     );
-    await expect(stage.locator(".seated-loop")).toBeVisible();
+    await expect(stage.locator(".pose-loop")).toBeVisible();
     expect(models).toEqual([]);
     await page.waitForTimeout(100);
     const firstId = (await page
