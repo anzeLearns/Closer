@@ -33,8 +33,8 @@ function AnimationFixture() {
           ))}
         </select>
       </label>
-      <button onClick={() => dispatch({ type: "language", language: "sl" })}>
-        Slovenščina
+      <button onClick={() => dispatch({ type: "language", language: "en" })}>
+        English
       </button>
       {card && <AnimationStage key={card.id} card={card} />}
     </>

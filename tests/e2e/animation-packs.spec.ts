@@ -79,13 +79,20 @@ test.describe("Blender animation packs", () => {
       expect(errors).toEqual([]);
       const clipPicker = page.getByLabel("Clip");
       await expect(clipPicker).toBeVisible();
-      if (pack !== "standing")
-        await page.getByRole("button", { name: "Slovenščina" }).click();
+      if (pack === "standing")
+        await page.getByRole("button", { name: "English" }).click();
 
       const stage = page.getByTestId("animation-stage");
       const canvas = stage.locator("canvas");
       for (const animation of entries) {
         await test.step(animation.clip, async () => {
+          if (animation.clip === "IDLE_COUPLE_FLOOR_LOTUS_01") {
+            await clipPicker.selectOption(animation.clip);
+            await expect(stage).toHaveAttribute("data-render-state", "ready");
+            await expect(stage.locator(".seated-loop")).toBeVisible();
+            await expect(canvas).toHaveCount(0);
+            return;
+          }
           const packUrl = new URL(`models/${pack}-pack.glb`, baseURL!);
           const [response] = await Promise.all([
             page.waitForResponse((response) => response.url() === packUrl.href, {
@@ -95,7 +102,8 @@ test.describe("Blender animation packs", () => {
           ]);
           expect(response.ok()).toBe(true);
           await expect(stage).toHaveAttribute("data-render-state", "ready");
-          await expect(stage.getByRole("status")).toHaveText(
+          await expect(stage).toHaveAttribute(
+            "aria-label",
             pack === "standing"
               ? "A little closer. Just the two of you."
               : "Še malo bližje. Samo vidva.",

@@ -1,8 +1,10 @@
 import { expect, type Page } from "@playwright/test";
+export async function selectEnglish(page: Page) {
+  await page.getByRole("button", { name: "Preklopi v angleščino" }).click();
+}
 export async function reachGate(page: Page, language: "en" | "sl") {
   await page.goto("./");
-  if (language === "sl")
-    await page.getByRole("button", { name: "Switch to Slovenian" }).click();
+  if (language === "en") await selectEnglish(page);
   await page.getByRole("switch").check();
   await page
     .getByRole("button", {

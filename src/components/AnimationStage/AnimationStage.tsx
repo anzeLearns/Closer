@@ -11,6 +11,7 @@ import { copy } from "../../i18n";
 import { playerName } from "../../engine/substitutions";
 import { animationForCard } from "../../three/modelManifest";
 import type { AnimationDefinition, GameCard } from "../../types/game";
+import { SeatedLoop } from "./SeatedLoop";
 
 // Neither Three.js nor GLB bytes are requested while Classic or the invitation is open.
 const CoupleScene = lazy(() => import("../../three/CoupleScene"));
@@ -38,19 +39,23 @@ export function AnimationStage({ card }: { card: GameCard }) {
   } catch {
     animation = null;
   }
-  // Remember the active action pack so the next question uses its idle without another download.
   if (animation && animation.pack !== pack) setPack(animation.pack);
+  // The floor idle and standing actions share a GLB name but use different players.
+  const floorIdle = animation?.clip === "IDLE_COUPLE_FLOOR_LOTUS_01";
   return (
     <StageContent
-      key={animation?.file ?? "unavailable"}
+      key={floorIdle ? "seated-loop" : animation?.file ?? "unavailable"}
       animation={animation}
+      floorIdle={floorIdle}
     />
   );
 }
 function StageContent({
   animation,
+  floorIdle,
 }: {
   animation: AnimationDefinition | null;
+  floorIdle: boolean;
 }) {
   const { state } = useGame();
   const [ready, setReady] = useState(false);
@@ -67,13 +72,16 @@ function StageContent({
       aria-label={t.stageText}
     >
       <div className="stage-visual">
-        {(!ready || fallback) && (
+        {(fallback || (!floorIdle && !ready)) && (
           <div className="connection-art" aria-hidden="true">
             <span />
             <span />
           </div>
         )}
-        {!fallback && animation && (
+        {!fallback && floorIdle && (
+          <SeatedLoop onReady={onReady} onFailure={onFailure} />
+        )}
+        {!fallback && !floorIdle && animation && (
           <div className={`stage-canvas ${ready ? "is-ready" : ""}`}>
             <RuntimeBoundary onFailure={onFailure}>
               <Suspense fallback={null}>

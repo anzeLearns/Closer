@@ -1,5 +1,6 @@
 import { questions } from "../../src/content/questions";
 import { test, expect } from "@playwright/test";
+import { selectEnglish } from "./helpers";
 for (const language of ["en", "sl"] as const)
   test(`complete Classic in ${language}`, async ({ page }, testInfo) => {
     const errors: string[] = [];
@@ -10,8 +11,7 @@ for (const language of ["en", "sl"] as const)
     });
     await page.goto("./");
     await page.reload();
-    if (language === "sl")
-      await page.getByRole("button", { name: "Switch to Slovenian" }).click();
+    if (language === "en") await selectEnglish(page);
     await page
       .getByRole("textbox", {
         name: language === "en" ? "Player 1" : "Igralec 1",
@@ -96,6 +96,7 @@ test("group setup and language switch preserve card and turn", async ({
   page,
 }) => {
   await page.goto("./");
+  await selectEnglish(page);
   await page.getByRole("button", { name: "5+", exact: true }).click();
   await page.getByLabel("Number of players").selectOption("6");
   await expect(page.getByRole("textbox")).toHaveCount(6);
@@ -117,6 +118,7 @@ test("keyboard controls and new-game dialog preserve or reset the session", asyn
   page,
 }) => {
   await page.goto("./");
+  await selectEnglish(page);
   await page.getByRole("button", { name: "Let’s get closer" }).focus();
   await page.keyboard.press("Enter");
   const firstId = await page
@@ -152,6 +154,7 @@ test("safe-area spacing keeps primary controls inside the viewport", async ({
   page,
 }) => {
   await page.goto("./");
+  await selectEnglish(page);
   await page.getByRole("button", { name: "Let’s get closer" }).click();
   // Simulate the computed insets of a notched phone, including landscape sides.
   await page.addStyleTag({

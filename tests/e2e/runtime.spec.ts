@@ -1,5 +1,17 @@
 import { test, expect, type Page } from "@playwright/test";
 import { reachGate } from "./helpers";
+import { SESSION_STORAGE_KEY } from "../../src/engine/session";
+
+async function restoreCard(page: Page, cardId: string) {
+  await page.evaluate(({ key, id }) => {
+    const saved = JSON.parse(localStorage.getItem(key)!);
+    saved.state.currentCardId = id;
+    saved.state.seenCardIds.push(id);
+    localStorage.setItem(key, JSON.stringify(saved));
+  }, { key: SESSION_STORAGE_KEY, id: cardId });
+  await page.reload();
+  await expect(page.getByTestId("question")).toHaveAttribute("data-card-id", cardId);
+}
 async function enterDark(page: Page) {
   await reachGate(page, "en");
   await acceptDark(page);
@@ -17,7 +29,48 @@ async function acceptDark(page: Page) {
       "*,*::before,*::after { transition:none!important; animation:none!important; }",
   });
 }
-test("standing pack loads on acceptance and animates on a transparent capped-DPR canvas", async ({
+test("the floor loop stays mounted across questions and also plays for A0613", async ({ page }) => {
+  const requests: string[] = [];
+  page.on("request", r => {
+    if (/\.(mp4|glb|webp)$/.test(r.url())) requests.push(r.url());
+  });
+  await reachGate(page, "en");
+  expect(requests).toEqual([]);
+  await acceptDark(page);
+  const stage = page.getByTestId("animation-stage");
+  await expect(stage).toHaveAttribute("data-render-state", "ready");
+  const video = stage.locator("video");
+  await expect(video).toHaveAttribute("src", "/Closer/media/closer-seated.mp4");
+  await expect.poll(() => video.evaluate(el => (el as HTMLVideoElement).currentTime)).toBeGreaterThan(0);
+  expect(await video.evaluate(el => {
+    const player = el as HTMLVideoElement;
+    return player.muted && player.loop && player.playsInline;
+  })).toBe(true);
+  expect(await video.evaluate(el => getComputedStyle(el).objectFit)).toBe("contain");
+  const original = await video.elementHandle();
+  await page.getByRole("button", { name: "Next question", exact: true }).click();
+  expect(await original!.evaluate(el => el.isConnected)).toBe(true);
+  await restoreCard(page, "A0613");
+  await expect(stage).toHaveAttribute("data-render-state", "ready");
+  await expect(video).toBeVisible();
+  expect(requests.some(url => url.endsWith(".glb"))).toBe(false);
+  await restoreCard(page, "A0609");
+  await expect(stage.locator("canvas")).toBeVisible();
+  await expect(stage).toHaveAttribute("data-render-state", "ready");
+  expect(requests.some(url => url.endsWith("seated-pack.glb"))).toBe(true);
+});
+
+test("a missing video leaves the seated poster and controls usable", async ({ page }) => {
+  await page.route("**/media/*.mp4", route => route.abort());
+  await enterDark(page);
+  const stage = page.getByTestId("animation-stage");
+  await expect(stage.locator("img")).toHaveAttribute("src", "/Closer/media/closer-seated.webp");
+  await expect(stage).toHaveAttribute("data-render-state", "ready");
+  await page.getByRole("button", { name: "Next question", exact: true }).click();
+  await expect(page.getByTestId("question")).toBeVisible();
+});
+
+test("a standing action animates on a transparent capped-DPR canvas", async ({
   page,
 }, testInfo) => {
   const errors: string[] = [];
@@ -29,6 +82,7 @@ test("standing pack loads on acceptance and animates on a transparent capped-DPR
   await reachGate(page, "en");
   expect(models).toEqual([]);
   await acceptDark(page);
+  await restoreCard(page, "A0601");
   const stage = page.getByTestId("animation-stage");
   await expect(stage).toHaveAttribute("data-render-state", "ready");
   expect(models.map((url) => new URL(url).pathname.split("/").at(-1))).toEqual([
@@ -71,12 +125,13 @@ test("failed GLB keeps localized silhouettes and controls usable", async ({
     route.fulfill({ status: 404, body: "missing" }),
   );
   await enterDark(page);
+  await restoreCard(page, "A0601");
   const stage = page.getByTestId("animation-stage");
   await expect(stage).toHaveAttribute("data-render-state", "fallback");
   await expect(stage.locator(".connection-art")).toBeVisible();
-  await expect(stage).toContainText("Stay close. Keep the conversation going.");
+  await expect(stage).toHaveAccessibleName("A little closer. Just the two of you.");
   await page.getByRole("button", { name: "Switch to Slovenian" }).click();
-  await expect(stage).toContainText("Ostanita blizu. Naj pogovor teče naprej.");
+  await expect(stage).toHaveAccessibleName("Še malo bližje. Samo vidva.");
   await page
     .getByRole("button", { name: "Naslednje vprašanje", exact: true })
     .click();
@@ -90,6 +145,7 @@ test("lost WebGL context safely falls back without stopping the game", async ({
   page,
 }) => {
   await enterDark(page);
+  await restoreCard(page, "A0601");
   const stage = page.getByTestId("animation-stage");
   await expect(stage).toHaveAttribute("data-render-state", "ready");
   await stage
@@ -107,6 +163,9 @@ test("reduced motion presents a stable rendered pose", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await enterDark(page);
   const stage = page.getByTestId("animation-stage");
+  await expect(stage.locator("img.seated-loop")).toBeVisible();
+  await expect(stage.locator("video")).toHaveCount(0);
+  await restoreCard(page, "A0601");
   await expect(stage).toHaveAttribute("data-render-state", "ready");
   const canvas = stage.locator("canvas");
   // Flush layout frames before comparing two compositor captures.
@@ -135,6 +194,7 @@ test("unavailable WebGL preserves the silhouette and question controls", async (
     } as typeof original;
   });
   await enterDark(page);
+  await restoreCard(page, "A0601");
   await expect(page.getByTestId("animation-stage")).toHaveAttribute(
     "data-render-state",
     "fallback",
@@ -151,7 +211,7 @@ test("hidden documents pause the loop and resume on visibility", async ({
   await enterDark(page);
   const stage = page.getByTestId("animation-stage");
   await expect(stage).toHaveAttribute("data-render-state", "ready");
-  const canvas = stage.locator("canvas");
+  const canvas = stage.locator("video");
   await page.evaluate(() => {
     Object.defineProperty(document, "hidden", {
       configurable: true,
